@@ -3,11 +3,24 @@ import type { SqliteDatabase } from '@pookiesoft/bongbot-core';
 /** Remembers which streamer is announced in which channel. */
 export class StreamerStore {
     constructor(private readonly database: SqliteDatabase) {
-        database.exec('CREATE TABLE IF NOT EXISTS registrations (username TEXT NOT NULL, channelId TEXT NOT NULL)');
+        database.exec(`
+            CREATE TABLE IF NOT EXISTS registrations (
+                username TEXT NOT NULL,
+                channelId TEXT NOT NULL,
+                twitch TEXT,
+                instagram TEXT,
+                PRIMARY KEY (username, channelId)
+            )
+        `);
     }
 
-    register({ username, channelId }: Streamer): void {
-        this.database.prepare('INSERT INTO registrations (username, channelId) VALUES (?, ?)').run(username, channelId);
+    register({ username, channelId, twitch, instagram }: Streamer): void {
+        this.database
+            .prepare(
+                `INSERT INTO registrations (username, channelId, twitch, instagram) VALUES (?, ?, ?, ?)
+                ON CONFLICT DO UPDATE SET twitch = excluded.twitch, instagram = excluded.instagram`
+            )
+            .run(username, channelId, twitch, instagram);
     }
 
     listByUsername(username: string): Streamer[] {
@@ -19,4 +32,6 @@ export interface Streamer {
     /** the TikTok account to watch, without the @ */
     username: string;
     channelId: string;
+    twitch: string | null;
+    instagram: string | null;
 }
