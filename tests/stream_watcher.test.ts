@@ -174,4 +174,12 @@ describe('watchStreams', () => {
             expect.objectContaining({ message: expect.stringContaining('channel c1') })
         );
     });
+
+    it('logs a storage failure instead of crashing the bot', async () => {
+        store.close();
+        await runMinutes(2);
+        expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ message: expect.stringContaining('database is not open') })
+        );
+    });
 });
