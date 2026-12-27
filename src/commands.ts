@@ -14,11 +14,10 @@ const ACCOUNT_NAME = /^[\w.]{1,30}$/;
 const MAX_LISTED = 25;
 
 export function createCommands(store: StreamerStore, findProfile: ProfileLookup): LiveCommand[] {
-    const commands = [
-        {
-            data: new SlashCommandBuilder()
+    return [
+        buildCommand(
+            new SlashCommandBuilder()
                 .setName('register')
-                .setContexts(InteractionContextType.Guild)
                 .setDescription('Announce in this channel when a TikTok streamer goes live')
                 .addStringOption(buildUsernameOption)
                 .addStringOption((option) =>
@@ -27,7 +26,7 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
                 .addStringOption((option) =>
                     option.setName('instagram').setDescription('Their Instagram username, to add a link')
                 ),
-            execute: reportErrors(async (interaction) => {
+            async (interaction) => {
                 checkMember(interaction);
                 checkBot(interaction);
                 const { channelId, guildId } = interaction;
@@ -40,29 +39,27 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
                     content: `When **${displayName}** goes live on TikTok, I will mention @everyone here.`,
                     allowedMentions: { parse: [] },
                 };
-            }),
-        },
-        {
-            data: new SlashCommandBuilder()
+            }
+        ),
+        buildCommand(
+            new SlashCommandBuilder()
                 .setName('unregister')
-                .setContexts(InteractionContextType.Guild)
                 .setDescription('Stop announcing a TikTok streamer in this channel')
                 .addStringOption(buildUsernameOption),
-            execute: reportErrors(async (interaction) => {
+            async (interaction) => {
                 checkMember(interaction);
                 const username = readAccountName(interaction, 'username')!;
                 if (!store.unregister(username, interaction.channelId)) {
                     throw new Error(`@${username} is not registered in this channel.`);
                 }
                 return { content: `I will no longer announce @${username} here.`, allowedMentions: { parse: [] } };
-            }),
-        },
-        {
-            data: new SlashCommandBuilder()
+            }
+        ),
+        buildCommand(
+            new SlashCommandBuilder()
                 .setName('streamers')
-                .setContexts(InteractionContextType.Guild)
                 .setDescription('List the TikTok streamers announced in this server'),
-            execute: reportErrors(async ({ guildId }) => {
+            async ({ guildId }) => {
                 const lines = store.listByGuild(guildId).map(({ username, channelId }) => {
                     return `[@${escapeMarkdown(username)}](https://www.tiktok.com/@${username}) in <#${channelId}>`;
                 });
@@ -70,19 +67,25 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
                 const hidden = lines.splice(MAX_LISTED).length;
                 if (hidden) lines.push(`…and ${hidden} more`);
                 return { embeds: [{ title: 'TikTok streamers', description: lines.join('\n') }] };
-            }),
-        },
+            }
+        ),
     ];
-    return commands.map((command) => ({ ...command, fullDesc: command.data.toJSON() as HelpTopic }));
 }
 
-function reportErrors(handle: (interaction: GuildInteraction) => Promise<BaseMessageOptions>) {
-    return async (interaction: GuildInteraction) => {
-        try {
-            return await handle(interaction);
-        } catch (error) {
-            return buildError(interaction, error);
-        }
+function buildCommand(
+    data: SlashCommandOptionsOnlyBuilder,
+    handle: (interaction: GuildInteraction) => Promise<BaseMessageOptions>
+): LiveCommand {
+    return {
+        data: data.setContexts(InteractionContextType.Guild),
+        async execute(interaction: GuildInteraction) {
+            try {
+                return await handle(interaction);
+            } catch (error) {
+                return buildError(interaction, error);
+            }
+        },
+        fullDesc: data.toJSON() as LiveCommand['fullDesc'],
     };
 }
 
@@ -121,12 +124,7 @@ export interface LiveCommand {
     data: SlashCommandOptionsOnlyBuilder;
     execute(interaction: ChatInputCommandInteraction): Promise<BaseMessageOptions>;
     /** what BongBot's `/help` shows */
-    fullDesc: HelpTopic;
-}
-
-export interface HelpTopic {
-    description: string;
-    options: { name: string; description: string }[];
+    fullDesc: { description: string; options: { name: string; description: string }[] };
 }
 
 /** the commands are only offered in servers */
