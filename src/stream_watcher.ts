@@ -9,7 +9,7 @@ const DROPPED_STREAM_MS = 15 * 60_000;
 const LINK_LIST = new Intl.ListFormat('en-GB', { type: 'disjunction' });
 
 /** Checks every streamer all day. Returns a function that stops it. */
-export function watchStreams({ client, store, findProfile }: WatcherOptions): () => void {
+export function watchStreams({ client, store, findProfile, logger }: WatcherOptions): () => void {
     /** spreads the lookups, as TikTok blocks clients that ask too often */
     function checkAll() {
         const usernames = store.listUsernames();
@@ -19,7 +19,13 @@ export function watchStreams({ client, store, findProfile }: WatcherOptions): ()
     }
 
     async function check(username: string) {
-        const profile = await findProfile(username);
+        let profile: TikTokProfile;
+        try {
+            profile = await findProfile(username);
+        } catch (error) {
+            logger.debug(`Could not check whether @${username} is live: ${error}`);
+            return;
+        }
         const { roomId } = profile;
         if (!roomId) return;
         const registrations = store.listByUsername(username);
