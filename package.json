@@ -21,7 +21,7 @@
         "build": "node esbuild.config.mjs",
         "build:lib": "node esbuild.config.mjs --lib && npx tsc --emitDeclarationOnly",
         "prepublishOnly": "npm run build:lib",
-        "build-dev": "mkdir -p logs && docker build --secret id=NODE_AUTH_TOKEN,env=NODE_AUTH_TOKEN -t bongbot-tiktok . && docker run --rm --user \"$(id -u):$(id -g)\" --env-file .env --volume ./logs:/app/logs bongbot-tiktok",
+        "build-dev": "mkdir -p data logs && docker build --secret id=NODE_AUTH_TOKEN,env=NODE_AUTH_TOKEN -t bongbot-tiktok . && docker run --rm --user \"$(id -u):$(id -g)\" --env-file .env --volume ./data:/app/data --volume ./logs:/app/logs bongbot-tiktok",
         "test": "vitest run --silent",
         "typecheck": "tsc -p tsconfig.test.json",
         "format": "prettier --write .",

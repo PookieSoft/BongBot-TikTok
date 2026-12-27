@@ -7,14 +7,15 @@ Requires=docker.service
 ExecStartPre=-/usr/bin/docker stop bongbot-tiktok
 ExecStartPre=-/usr/bin/docker rm bongbot-tiktok
 ExecStartPre=/usr/bin/docker pull mirasi/bongbot-tiktok:latest
-# the container's user, 65532, must own its log folder
-ExecStartPre=/usr/bin/mkdir -p /etc/bongbot/logs/tiktok
-ExecStartPre=/usr/bin/chown -R 65532:65532 /etc/bongbot/logs/tiktok
+# the container's user, 65532, must own its folders
+ExecStartPre=/usr/bin/mkdir -p /etc/bongbot/logs/tiktok /etc/bongbot/tiktok-data
+ExecStartPre=/usr/bin/chown -R 65532:65532 /etc/bongbot/logs/tiktok /etc/bongbot/tiktok-data
 
 ExecStart=/usr/bin/docker run \
   --name bongbot-tiktok \
   --env-file /etc/bongbot/tiktok.env \
   --volume /etc/bongbot/logs/tiktok:/app/logs \
+  --volume /etc/bongbot/tiktok-data:/app/data \
   mirasi/bongbot-tiktok:latest
 
 ExecStop=/usr/bin/docker stop bongbot-tiktok
