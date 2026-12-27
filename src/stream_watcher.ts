@@ -46,7 +46,7 @@ async function notify(client: NotifierClient, registration: Registration, profil
             name: `⏱️ ${profile.displayName} is live!`,
             value: `Watch on ${buildLinks(registration)} now!`,
         })
-        .setFooter({ text: `BongBot • ${client.version}`, iconURL: client.user?.displayAvatarURL() })
+        .setFooter({ text: `BongBot • ${client.version ?? 'dev build'}`, iconURL: client.user?.displayAvatarURL() })
         .setTimestamp();
     await channel.send({ content: '@everyone', embeds: [embed], allowedMentions: { parse: ['everyone'] } });
 }
