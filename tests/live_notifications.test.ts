@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { Client } from 'discord.js';
-import { SqliteStreamerStore } from '../src/providers/sqlite_streamer_store.js';
+import { StreamerStore } from '../src/providers/sqlite_streamer_store.js';
 import { startLiveNotifications } from '../src/live_notifications.js';
 import { buildInteraction, NICK } from './utils/command_test_utils.js';
 
@@ -69,7 +69,7 @@ describe('startLiveNotifications', () => {
         const database = openSqliteDatabase(':memory:');
         mockOpenDatabase.mockReturnValue(database);
         startLiveNotifications(client);
-        new SqliteStreamerStore(database).register(NICK);
+        new StreamerStore(database).register(NICK);
         await vi.advanceTimersByTimeAsync(CHECK_INTERVAL_MS + 1_000);
         expect(get).toHaveBeenCalledOnce();
         expect(debug).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('no network in tests'));

@@ -1,7 +1,8 @@
 import type { SqliteDatabase } from '@pookiesoft/bongbot-core';
-import type { Registration, Streamer, StreamerStore } from './types.js';
+import type { Registration, Streamer } from './types.js';
 
-export class SqliteStreamerStore implements StreamerStore {
+/** Remembers which streamer is announced in which channel, and their last stream. */
+export class StreamerStore {
     private closed = false;
 
     constructor(private readonly database: SqliteDatabase) {
@@ -20,6 +21,7 @@ export class SqliteStreamerStore implements StreamerStore {
         `);
     }
 
+    /** Registering again only changes the links. */
     register({ username, channelId, guildId, twitch, instagram }: Streamer): void {
         this.database
             .prepare(
@@ -29,6 +31,7 @@ export class SqliteStreamerStore implements StreamerStore {
             .run(username, channelId, guildId, twitch, instagram);
     }
 
+    /** Returns whether the streamer was registered there. */
     unregister(username: string, channelId: string): boolean {
         const deleted = this.database
             .prepare('DELETE FROM registrations WHERE username = ? AND channelId = ? RETURNING username')
@@ -55,6 +58,7 @@ export class SqliteStreamerStore implements StreamerStore {
             .run(roomId, time, username);
     }
 
+    /** Returns how often the account was missing in a row. */
     recordMissing(username: string): number {
         const row = this.database
             .prepare(
@@ -69,6 +73,7 @@ export class SqliteStreamerStore implements StreamerStore {
         this.database.prepare('DELETE FROM missing WHERE username = ?').run(username);
     }
 
+    /** safe to call repeatedly */
     close(): void {
         if (this.closed) return;
         this.closed = true;

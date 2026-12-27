@@ -3,10 +3,9 @@ import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
 import { InteractionContextType } from 'discord.js';
 import type { APIEmbed } from 'discord.js';
 import { createStreamersCommand } from '../../src/commands/streamers.js';
-import { SqliteStreamerStore } from '../../src/providers/sqlite_streamer_store.js';
+import { StreamerStore } from '../../src/providers/sqlite_streamer_store.js';
 import { buildInteraction, NICK } from '../utils/command_test_utils.js';
 import type { LiveCommand } from '../../src/live_notifications.js';
-import type { StreamerStore } from '../../src/providers/types.js';
 import type { Setting } from '../utils/command_test_utils.js';
 
 describe('/streamers', () => {
@@ -14,7 +13,7 @@ describe('/streamers', () => {
     let command: LiveCommand;
 
     beforeEach(() => {
-        store = new SqliteStreamerStore(openSqliteDatabase(':memory:'));
+        store = new StreamerStore(openSqliteDatabase(':memory:'));
         command = createStreamersCommand(store);
     });
 

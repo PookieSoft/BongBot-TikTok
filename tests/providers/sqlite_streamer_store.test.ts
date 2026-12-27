@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
-import { SqliteStreamerStore } from '../../src/providers/sqlite_streamer_store.js';
+import { StreamerStore } from '../../src/providers/sqlite_streamer_store.js';
 
 const NICK = {
     username: 'nick',
@@ -12,11 +12,11 @@ const NICK = {
     lastLiveAt: 0,
 };
 
-describe('SqliteStreamerStore', () => {
-    let store: SqliteStreamerStore;
+describe('StreamerStore', () => {
+    let store: StreamerStore;
 
     beforeEach(() => {
-        store = new SqliteStreamerStore(openSqliteDatabase(':memory:'));
+        store = new StreamerStore(openSqliteDatabase(':memory:'));
     });
 
     it('keeps a streamer in several channels', () => {

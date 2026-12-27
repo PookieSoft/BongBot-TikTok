@@ -1,10 +1,9 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
 import type { Client } from 'discord.js';
-import { SqliteStreamerStore } from '../../src/providers/sqlite_streamer_store.js';
+import { StreamerStore } from '../../src/providers/sqlite_streamer_store.js';
 import { watchStreams } from '../../src/services/stream_watcher.js';
 import { NICK } from '../utils/command_test_utils.js';
-import type { StreamerStore } from '../../src/providers/types.js';
 
 const MINUTE_MS = 60_000;
 const OFFLINE = { displayName: 'Nick' };
@@ -28,7 +27,7 @@ describe('watchStreams', () => {
         vi.useFakeTimers({ now: new Date(2026, 0, 1, 3) });
         findProfile.mockResolvedValue(OFFLINE);
         fetchChannel.mockResolvedValue({ isSendable: () => true, send });
-        store = new SqliteStreamerStore(openSqliteDatabase(':memory:'));
+        store = new StreamerStore(openSqliteDatabase(':memory:'));
         store.register(NICK);
         stop = watchStreams({ client, store, findProfile, logger });
         // a check starts just after its timer fires

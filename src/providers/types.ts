@@ -1,20 +1,3 @@
-/** Remembers which streamer is announced in which channel, and their last stream. */
-export interface StreamerStore {
-    /** Registering again only changes the links. */
-    register(streamer: Streamer): void;
-    /** Returns whether the streamer was registered there. */
-    unregister(username: string, channelId: string): boolean;
-    listUsernames(): string[];
-    listByGuild(guildId: string): Registration[];
-    listByUsername(username: string): Registration[];
-    recordLive(username: string, roomId: string, time: number): void;
-    /** Returns how often the account was missing in a row. */
-    recordMissing(username: string): number;
-    clearMissing(username: string): void;
-    /** safe to call repeatedly */
-    close(): void;
-}
-
 export interface Streamer {
     /** the TikTok account to watch, without the @ */
     username: string;

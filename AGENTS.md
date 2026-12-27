@@ -30,7 +30,7 @@ The rules in this file are specific to this project and take precedence over the
         - `shared/account_name.ts` - The username option, and reading account names
     - `services/stream_watcher.ts` - Checks every streamer every 2 minutes, and announces each new stream
     - `providers/` - Where the data comes from
-        - `types.ts` - The `StreamerStore` and `ProfileLookup` contracts
+        - `types.ts` - The `ProfileLookup` contract, and the shape of streamers and profiles
         - `sqlite_streamer_store.ts` - Keeps the registered streamers and their last stream in SQLite
         - `tiktok_profile.ts` - Reads a user's TikTok page to see whether they are live
 - `tests/` - Test files, mirroring the `src/` layout

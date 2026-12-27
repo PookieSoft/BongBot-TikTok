@@ -2,7 +2,7 @@ import { escapeMarkdown, InteractionContextType, SlashCommandBuilder } from 'dis
 import { buildError } from '@pookiesoft/bongbot-core';
 import type { ChatInputCommandInteraction } from 'discord.js';
 import type { LiveCommand } from '../live_notifications.js';
-import type { StreamerStore } from '../providers/types.js';
+import type { StreamerStore } from '../providers/sqlite_streamer_store.js';
 
 /** few enough to fit in an embed, even with the longest names */
 const MAX_LISTED = 25;

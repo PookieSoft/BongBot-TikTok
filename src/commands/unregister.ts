@@ -4,7 +4,7 @@ import { buildUsernameOption, readAccountName } from './shared/account_name.js';
 import { checkMember } from './shared/permissions.js';
 import type { ChatInputCommandInteraction } from 'discord.js';
 import type { LiveCommand } from '../live_notifications.js';
-import type { StreamerStore } from '../providers/types.js';
+import type { StreamerStore } from '../providers/sqlite_streamer_store.js';
 
 const DATA = new SlashCommandBuilder()
     .setName('unregister')

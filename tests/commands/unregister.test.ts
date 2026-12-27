@@ -2,10 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
 import { InteractionContextType, MessageFlags } from 'discord.js';
 import { createUnregisterCommand } from '../../src/commands/unregister.js';
-import { SqliteStreamerStore } from '../../src/providers/sqlite_streamer_store.js';
+import { StreamerStore } from '../../src/providers/sqlite_streamer_store.js';
 import { buildInteraction, NICK } from '../utils/command_test_utils.js';
 import type { LiveCommand } from '../../src/live_notifications.js';
-import type { StreamerStore } from '../../src/providers/types.js';
 import type { Setting } from '../utils/command_test_utils.js';
 
 describe('/unregister', () => {
@@ -13,7 +12,7 @@ describe('/unregister', () => {
     let command: LiveCommand;
 
     beforeEach(() => {
-        store = new SqliteStreamerStore(openSqliteDatabase(':memory:'));
+        store = new StreamerStore(openSqliteDatabase(':memory:'));
         command = createUnregisterCommand(store);
     });
 

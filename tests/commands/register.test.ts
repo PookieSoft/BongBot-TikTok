@@ -2,10 +2,9 @@ import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
 import { InteractionContextType, MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { createRegisterCommand } from '../../src/commands/register.js';
-import { SqliteStreamerStore } from '../../src/providers/sqlite_streamer_store.js';
+import { StreamerStore } from '../../src/providers/sqlite_streamer_store.js';
 import { buildInteraction, BOT_PERMISSIONS } from '../utils/command_test_utils.js';
 import type { LiveCommand } from '../../src/live_notifications.js';
-import type { StreamerStore } from '../../src/providers/types.js';
 import type { Setting } from '../utils/command_test_utils.js';
 
 const { ViewChannel, SendMessages, SendMessagesInThreads, EmbedLinks, MentionEveryone } = PermissionFlagsBits;
@@ -18,7 +17,7 @@ describe('/register', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         findProfile.mockResolvedValue({ displayName: 'Nick Name' });
-        store = new SqliteStreamerStore(openSqliteDatabase(':memory:'));
+        store = new StreamerStore(openSqliteDatabase(':memory:'));
         command = createRegisterCommand(store, findProfile);
     });
 

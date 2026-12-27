@@ -2,7 +2,7 @@ import { Caller, LOGGER, onShutdown, openSqliteDatabase } from '@pookiesoft/bong
 import { createRegisterCommand } from './commands/register.js';
 import { createStreamersCommand } from './commands/streamers.js';
 import { createUnregisterCommand } from './commands/unregister.js';
-import { SqliteStreamerStore } from './providers/sqlite_streamer_store.js';
+import { StreamerStore } from './providers/sqlite_streamer_store.js';
 import { createProfileLookup } from './providers/tiktok_profile.js';
 import { watchStreams } from './services/stream_watcher.js';
 import type {
@@ -23,7 +23,7 @@ export function startLiveNotifications(
         logger = LOGGER.default,
     }: LiveNotificationsOptions = {}
 ): LiveCommand[] {
-    const store = new SqliteStreamerStore(openSqliteDatabase(databasePath));
+    const store = new StreamerStore(openSqliteDatabase(databasePath));
     const stop = watchStreams({ client, store, findProfile, logger });
     onShutdown('the live notifications', () => {
         stop();
