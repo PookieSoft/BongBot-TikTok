@@ -1,4 +1,5 @@
 import { Colors, EmbedBuilder, escapeMarkdown } from 'discord.js';
+import type { MessageCreateOptions } from 'discord.js';
 import type { NotifierClient, NotifierLogger } from './live_notifications.js';
 import type { Registration, StreamerStore } from './streamer_store.js';
 import type { ProfileLookup, TikTokProfile } from './tiktok_profile.js';
@@ -57,9 +58,7 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
     async function removeMissing(username: string) {
         for (const { channelId } of store.listByUsername(username)) {
             store.unregister(username, channelId);
-            const channel = await client.channels.fetch(channelId);
-            if (!channel?.isSendable()) continue;
-            await channel.send({
+            await send(client, channelId, {
                 content: `I can no longer find @${escapeMarkdown(username)} on TikTok, so I stopped checking. If they changed their name, use \`/register\` with the new one.`,
                 allowedMentions: { parse: [] },
             });
@@ -75,9 +74,13 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
     };
 }
 
-async function notify(client: NotifierClient, registration: Registration, profile: TikTokProfile) {
-    const channel = await client.channels.fetch(registration.channelId);
+async function send(client: NotifierClient, channelId: string, message: MessageCreateOptions) {
+    const channel = await client.channels.fetch(channelId);
     if (!channel?.isSendable()) throw new Error('The bot cannot send messages there');
+    await channel.send(message);
+}
+
+async function notify(client: NotifierClient, registration: Registration, profile: TikTokProfile) {
     const embed = new EmbedBuilder()
         .setTitle('🎵 Live Notification')
         .setColor(Colors.Purple)
@@ -88,7 +91,11 @@ async function notify(client: NotifierClient, registration: Registration, profil
         })
         .setFooter({ text: `BongBot • ${client.version ?? 'dev build'}`, iconURL: client.user?.displayAvatarURL() })
         .setTimestamp();
-    await channel.send({ content: '@everyone', embeds: [embed], allowedMentions: { parse: ['everyone'] } });
+    await send(client, registration.channelId, {
+        content: '@everyone',
+        embeds: [embed],
+        allowedMentions: { parse: ['everyone'] },
+    });
 }
 
 function buildLinks({ username, twitch, instagram }: Registration): string {
