@@ -129,6 +129,16 @@ describe('commands', () => {
             embeds: [{ description: '@nick is not registered in this channel.' }],
         });
     });
+
+    it('/unregister refuses a member who may not mention everyone', async () => {
+        store.register(NICK);
+        const reply = await run('unregister', { username: 'nick' }, { member: [] });
+        expect(reply).toMatchObject({
+            isError: true,
+            embeds: [{ description: 'You need permission to mention @everyone in this channel.' }],
+        });
+        expect(store.listUsernames()).toEqual(['nick']);
+    });
 });
 
 interface Setting {
