@@ -1,0 +1,27 @@
+[Unit]
+Description=BongBot TikTok Service
+After=docker.service
+Requires=docker.service
+
+[Service]
+ExecStartPre=-/usr/bin/docker stop bongbot-tiktok
+ExecStartPre=-/usr/bin/docker rm bongbot-tiktok
+ExecStartPre=/usr/bin/docker pull mirasi/bongbot-tiktok:latest
+# the container's user, 65532, must own its log folder
+ExecStartPre=/usr/bin/mkdir -p /etc/bongbot/logs/tiktok
+ExecStartPre=/usr/bin/chown -R 65532:65532 /etc/bongbot/logs/tiktok
+
+ExecStart=/usr/bin/docker run \
+  --name bongbot-tiktok \
+  --env-file /etc/bongbot/tiktok.env \
+  --volume /etc/bongbot/logs/tiktok:/app/logs \
+  mirasi/bongbot-tiktok:latest
+
+ExecStop=/usr/bin/docker stop bongbot-tiktok
+ExecStopPost=/usr/bin/docker rm bongbot-tiktok
+Restart=on-failure
+
+Type=simple
+
+[Install]
+WantedBy=multi-user.target

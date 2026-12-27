@@ -1,10 +1,7 @@
-BongBot.env
 node_modules
-commands.old
 coverage/*
 .env
 dist/*
-data/*
 logs/*
 .claude/*
 !.claude/skills/
