@@ -67,7 +67,9 @@ export class StreamerStore {
         return row.count;
     }
 
-    clearMissing(_username: string): void {}
+    clearMissing(username: string): void {
+        this.database.prepare('DELETE FROM missing WHERE username = ?').run(username);
+    }
 
     close(): void {
         if (this.closed) return;
