@@ -1,0 +1,31 @@
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
+import type { ChatInputCommandInteraction } from 'discord.js';
+import { createCommands } from '../src/commands.js';
+import { StreamerStore } from '../src/streamer_store.js';
+
+describe('commands', () => {
+    let store: StreamerStore;
+
+    beforeEach(() => {
+        store = new StreamerStore(openSqliteDatabase(':memory:'));
+    });
+
+    afterEach(() => store.close());
+
+    function run(name: string, options: Record<string, string> = {}) {
+        const interaction = {
+            commandName: name,
+            channelId: 'c1',
+            guildId: 'g1',
+            options: { getString: (option: string) => options[option] ?? null },
+        } as unknown as ChatInputCommandInteraction;
+        const command = createCommands(store).find(({ data }) => data.name === name);
+        return command!.execute(interaction);
+    }
+
+    it('/register keeps a streamer for the channel it is used in', async () => {
+        await run('register', { username: 'nick' });
+        expect(store.listByGuild('g1')).toMatchObject([{ username: 'nick', channelId: 'c1' }]);
+    });
+});
