@@ -68,4 +68,10 @@ describe('StreamerStore', () => {
             { channelId: 'c2', roomId: 'room1', lastLiveAt: 1_000 },
         ]);
     });
+
+    it('can be closed twice, as bongbot-core requires', () => {
+        store.close();
+        expect(() => store.close()).not.toThrow();
+        expect(() => store.listUsernames()).toThrow('database is not open');
+    });
 });

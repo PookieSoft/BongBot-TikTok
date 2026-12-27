@@ -53,6 +53,8 @@ export class StreamerStore {
             .run(roomId, time, username);
     }
 
+    close(): void {}
+
     private list(column: 'guildId' | 'username', value: string): Registration[] {
         return this.database.prepare(`SELECT * FROM registrations WHERE ${column} = ?`).all(value) as Registration[];
     }
