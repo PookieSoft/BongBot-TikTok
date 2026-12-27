@@ -1,6 +1,11 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { buildError } from '@pookiesoft/bongbot-core';
-import type { BaseMessageOptions, ChatInputCommandInteraction, SlashCommandOptionsOnlyBuilder } from 'discord.js';
+import type {
+    BaseMessageOptions,
+    ChatInputCommandInteraction,
+    SlashCommandOptionsOnlyBuilder,
+    SlashCommandStringOption,
+} from 'discord.js';
 import type { StreamerStore } from './streamer_store.js';
 import type { ProfileLookup } from './tiktok_profile.js';
 
@@ -12,9 +17,7 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
             data: new SlashCommandBuilder()
                 .setName('register')
                 .setDescription('Announce in this channel when a TikTok streamer goes live')
-                .addStringOption((option) =>
-                    option.setName('username').setDescription('Their TikTok username').setRequired(true)
-                )
+                .addStringOption(buildUsernameOption)
                 .addStringOption((option) =>
                     option.setName('twitch').setDescription('Their Twitch username, to add a link')
                 )
@@ -44,9 +47,7 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
             data: new SlashCommandBuilder()
                 .setName('unregister')
                 .setDescription('Stop announcing a TikTok streamer in this channel')
-                .addStringOption((option) =>
-                    option.setName('username').setDescription('Their TikTok username').setRequired(true)
-                ),
+                .addStringOption(buildUsernameOption),
             async execute(interaction: GuildInteraction) {
                 const username = readAccountName(interaction, 'username')!;
                 store.unregister(username, interaction.channelId);
@@ -54,6 +55,10 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
             },
         },
     ];
+}
+
+function buildUsernameOption(option: SlashCommandStringOption) {
+    return option.setName('username').setDescription('Their TikTok username').setRequired(true);
 }
 
 /** Each announcement mentions everyone, so only members who may do that themselves can manage them. */
