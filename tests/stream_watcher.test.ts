@@ -91,4 +91,14 @@ describe('watchStreams', () => {
         await runMinutes(60);
         expect(send).toHaveBeenCalledOnce();
     });
+
+    it('announces a second stream on the same day', async () => {
+        findProfile.mockResolvedValue(LIVE);
+        await runMinutes(2);
+        findProfile.mockResolvedValue(OFFLINE);
+        await runMinutes(16);
+        findProfile.mockResolvedValue({ ...LIVE, roomId: 'room2' });
+        await runMinutes(2);
+        expect(send).toHaveBeenCalledTimes(2);
+    });
 });
