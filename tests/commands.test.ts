@@ -182,6 +182,12 @@ describe('commands', () => {
             ],
         });
     });
+
+    it('/register shows a name with Markdown characters as it is', async () => {
+        findProfile.mockResolvedValue({ displayName: '*Nick*' });
+        const reply = await run('register', { username: 'nick' });
+        expect(reply.content).toContain('**\\*Nick\\***');
+    });
 });
 
 interface Setting {
