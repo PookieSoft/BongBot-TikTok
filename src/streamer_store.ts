@@ -36,6 +36,10 @@ export class StreamerStore {
         return (rows as Streamer[]).map(({ username }) => username);
     }
 
+    listByGuild(_guildId: string): Streamer[] {
+        return [];
+    }
+
     listByUsername(username: string): Streamer[] {
         return this.database.prepare('SELECT * FROM registrations WHERE username = ?').all(username) as Streamer[];
     }

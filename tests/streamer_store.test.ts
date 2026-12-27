@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
 import { StreamerStore } from '../src/streamer_store.js';
 
-const NICK = { username: 'nick', channelId: 'c1', twitch: null, instagram: null };
+const NICK = { username: 'nick', channelId: 'c1', guildId: 'g1', twitch: null, instagram: null };
 
 describe('StreamerStore', () => {
     let store: StreamerStore;
@@ -43,5 +43,11 @@ describe('StreamerStore', () => {
         store.register({ ...NICK, channelId: 'c2' });
         store.register({ ...NICK, username: 'zoe' });
         expect(store.listUsernames()).toEqual(['nick', 'zoe']);
+    });
+
+    it('lists the streamers of one server', () => {
+        store.register(NICK);
+        store.register({ ...NICK, username: 'zoe', channelId: 'c2', guildId: 'g2' });
+        expect(store.listByGuild('g1')).toEqual([NICK]);
     });
 });
