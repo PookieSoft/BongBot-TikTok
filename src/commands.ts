@@ -53,7 +53,10 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
                 if (!store.unregister(username, interaction.channelId)) {
                     throw new Error(`@${username} is not registered in this channel.`);
                 }
-                return { content: `I will no longer announce @${username} here.`, allowedMentions: { parse: [] } };
+                return {
+                    content: `I will no longer announce @${escapeMarkdown(username)} here.`,
+                    allowedMentions: { parse: [] },
+                };
             }
         ),
         buildCommand(
