@@ -1,13 +1,13 @@
 import { PermissionFlagsBits } from 'discord.js';
-import type { GuildInteraction } from './build_command.js';
+import type { ChatInputCommandInteraction } from 'discord.js';
 
 /** Each announcement mentions everyone, so only members who may do that themselves can manage them. */
-export function checkMember({ memberPermissions }: GuildInteraction) {
+export function checkMember({ memberPermissions }: ChatInputCommandInteraction<'cached'>) {
     if (memberPermissions.has(PermissionFlagsBits.MentionEveryone)) return;
     throw new Error('You need permission to mention @everyone in this channel.');
 }
 
-export function checkBot({ appPermissions, channel }: GuildInteraction) {
+export function checkBot({ appPermissions, channel }: ChatInputCommandInteraction<'cached'>) {
     const missing = appPermissions.missing([
         PermissionFlagsBits.ViewChannel,
         channel?.isThread() ? PermissionFlagsBits.SendMessagesInThreads : PermissionFlagsBits.SendMessages,

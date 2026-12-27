@@ -1,5 +1,4 @@
-import type { SlashCommandStringOption } from 'discord.js';
-import type { GuildInteraction } from './build_command.js';
+import type { ChatInputCommandInteraction, SlashCommandStringOption } from 'discord.js';
 
 const ACCOUNT_NAME = /^[\w.]{1,30}$/;
 
@@ -7,7 +6,7 @@ export function buildUsernameOption(option: SlashCommandStringOption) {
     return option.setName('username').setDescription('Their TikTok username').setRequired(true);
 }
 
-export function readAccountName({ options }: GuildInteraction, option: string): string | null {
+export function readAccountName({ options }: ChatInputCommandInteraction<'cached'>, option: string): string | null {
     const value = options.getString(option);
     if (value === null) return null;
     const name = value.trim().replace(/^@/, '').toLowerCase();

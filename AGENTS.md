@@ -27,7 +27,6 @@ The rules in this file are specific to this project and take precedence over the
     - `live_notifications.ts` - `startLiveNotifications`: joins the parts below, and holds the package's public types
     - `commands/` - One file per slash command
         - `build_commands.ts` - Starts the notifications and registers their commands, for the standalone bot
-        - `shared/build_command.ts` - Limits a command to servers, and turns its errors into replies
         - `shared/permissions.ts` - What the member and the bot must be allowed to do
         - `shared/account_name.ts` - The username option, and reading account names
     - `services/stream_watcher.ts` - Checks every streamer every 2 minutes, and announces each new stream
