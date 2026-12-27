@@ -1,6 +1,9 @@
 import { SlashCommandBuilder } from 'discord.js';
+import { buildError } from '@pookiesoft/bongbot-core';
 import type { BaseMessageOptions, ChatInputCommandInteraction, SlashCommandOptionsOnlyBuilder } from 'discord.js';
 import type { StreamerStore } from './streamer_store.js';
+
+const ACCOUNT_NAME = /^[\w.]{1,30}$/;
 
 export function createCommands(store: StreamerStore): LiveCommand[] {
     return [
@@ -18,19 +21,27 @@ export function createCommands(store: StreamerStore): LiveCommand[] {
                     option.setName('instagram').setDescription('Their Instagram username, to add a link')
                 ),
             async execute(interaction: GuildInteraction) {
-                const { channelId, guildId } = interaction;
-                const username = readAccountName(interaction, 'username')!;
-                const twitch = readAccountName(interaction, 'twitch');
-                const instagram = readAccountName(interaction, 'instagram');
-                store.register({ username, channelId, guildId, twitch, instagram });
-                return {};
+                try {
+                    const { channelId, guildId } = interaction;
+                    const username = readAccountName(interaction, 'username')!;
+                    const twitch = readAccountName(interaction, 'twitch');
+                    const instagram = readAccountName(interaction, 'instagram');
+                    store.register({ username, channelId, guildId, twitch, instagram });
+                    return {};
+                } catch (error) {
+                    return buildError(interaction, error);
+                }
             },
         },
     ];
 }
 
 function readAccountName({ options }: GuildInteraction, option: string): string | null {
-    return options.getString(option)?.trim().replace(/^@/, '').toLowerCase() ?? null;
+    const value = options.getString(option);
+    if (value === null) return null;
+    const name = value.trim().replace(/^@/, '').toLowerCase();
+    if (!ACCOUNT_NAME.test(name)) throw new Error(`The ${option} option is not a valid account name.`);
+    return name;
 }
 
 /** The command shape that bongbot-core registers. */
