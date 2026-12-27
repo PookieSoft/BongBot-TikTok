@@ -48,7 +48,7 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
 
 async function notify(client: NotifierClient, registration: Registration, profile: TikTokProfile) {
     const channel = await client.channels.fetch(registration.channelId);
-    if (!channel?.isSendable()) return;
+    if (!channel?.isSendable()) throw new Error('The bot cannot send messages there');
     const embed = new EmbedBuilder()
         .setTitle('🎵 Live Notification')
         .setColor(Colors.Purple)
