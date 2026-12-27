@@ -53,7 +53,7 @@ describe('/register', () => {
         expect(store.listUsernames()).toEqual([]);
     });
 
-    it('refuses an account that TikTok does not know', async () => {
+    it('refuses an account that could not be looked up', async () => {
         findProfile.mockRejectedValue(new Error('TikTok returned no profile for @nick'));
         const reply = await run({ username: 'nick' });
         expect(reply).toMatchObject({
