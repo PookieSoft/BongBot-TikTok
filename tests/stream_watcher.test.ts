@@ -14,7 +14,11 @@ describe('watchStreams', () => {
     const findProfile = vi.fn();
     const send = vi.fn();
     const fetchChannel = vi.fn();
-    const client = { user: null, channels: { fetch: fetchChannel } } as unknown as Client;
+    const client = {
+        version: 'v1.0.0',
+        user: { displayAvatarURL: () => 'https://example.com/bot.jpg' },
+        channels: { fetch: fetchChannel },
+    } as unknown as Client;
     let store: StreamerStore;
     let stop: () => void;
 
@@ -123,5 +127,11 @@ describe('watchStreams', () => {
         expect(getEmbed().fields[0].value).toBe(
             'Watch on [TikTok](https://www.tiktok.com/@nick/live), [Twitch](https://www.twitch.tv/nick_tv) or [Instagram](https://www.instagram.com/nick.pics/live) now!'
         );
+    });
+
+    it("signs the message with the bot's version and picture", async () => {
+        findProfile.mockResolvedValue(LIVE);
+        await runMinutes(2);
+        expect(getEmbed().footer).toEqual({ text: 'BongBot • v1.0.0', icon_url: 'https://example.com/bot.jpg' });
     });
 });
