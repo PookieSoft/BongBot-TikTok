@@ -202,4 +202,12 @@ describe('watchStreams', () => {
         await runMinutes(2);
         expect(findProfile.mock.calls).toEqual([['nick']]);
     });
+
+    it('unregisters an account that was missing for a whole day', async () => {
+        findProfile.mockResolvedValue(undefined);
+        await runMinutes(24 * 60 - 2);
+        expect(store.listUsernames()).toEqual(['nick']);
+        await runMinutes(2);
+        expect(store.listUsernames()).toEqual([]);
+    });
 });
