@@ -20,15 +20,15 @@ describe('/streamers', () => {
 
     afterEach(() => store.close());
 
-    function run(options?: Record<string, string>, setting?: Setting) {
-        return command.execute(buildInteraction(options, setting));
+    function run(setting?: Setting) {
+        return command.execute(buildInteraction({}, setting));
     }
 
     it('lists the streamers of this server to anyone', async () => {
         store.register(NICK);
         store.register({ ...NICK, username: 'zoe_a_', channelId: 'c2' });
         store.register({ ...NICK, username: 'other', guildId: 'g2' });
-        const reply = await run({}, { member: [] });
+        const reply = await run({ member: [] });
         expect(reply.embeds).toMatchObject([
             {
                 description:

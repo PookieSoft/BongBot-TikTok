@@ -75,6 +75,11 @@ describe('startLiveNotifications', () => {
         expect(debug).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('no network in tests'));
     });
 
+    it('returns every command', () => {
+        const commands = startLiveNotifications(client, { databasePath: ':memory:', findProfile, logger });
+        expect(commands.map(({ data }) => data.name)).toEqual(['register', 'unregister', 'streamers']);
+    });
+
     it('stops checking and closes its database when the bot stops', async () => {
         const commands = startLiveNotifications(client, { databasePath: ':memory:', findProfile, logger });
         expect(mockOnShutdown).toHaveBeenCalledOnce();

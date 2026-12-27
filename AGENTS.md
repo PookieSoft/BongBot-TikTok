@@ -26,7 +26,7 @@ The rules in this file are specific to this project and take precedence over the
     - `index.ts` - Package exports for composite bots
     - `live_notifications.ts` - `startLiveNotifications`: joins the parts below, and holds the package's public types
     - `commands/` - One file per slash command
-        - `build_commands.ts` - Builds the command list for the standalone bot
+        - `build_commands.ts` - Starts the notifications and registers their commands, for the standalone bot
         - `shared/live_command.ts` - What the commands have in common: error replies, the permission check and reading account names
     - `services/stream_watcher.ts` - Checks every streamer every 2 minutes, and announces each new stream
     - `providers/` - Where the data comes from
@@ -35,7 +35,7 @@ The rules in this file are specific to this project and take precedence over the
         - `tiktok_profile.ts` - Reads a user's TikTok page to see whether they are live
 - `tests/` - Test files, mirroring the `src/` layout
     - `setup.ts` - A silent logger, so tests never write to `logs/`
-    - `utils/` - Shared helpers for command tests
+    - `utils/` - Shared test helpers
 - `daemons/` - systemd units for production and per-branch dev deployments
 - `data/`, `logs/` - The database and runtime logs (in `.gitignore`, never commit)
 

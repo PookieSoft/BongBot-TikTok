@@ -19,7 +19,7 @@ describe('/unregister', () => {
 
     afterEach(() => store.close());
 
-    function run(options?: Record<string, string>, setting?: Setting) {
+    function run(options: Record<string, string>, setting?: Setting) {
         return command.execute(buildInteraction(options, setting));
     }
 
