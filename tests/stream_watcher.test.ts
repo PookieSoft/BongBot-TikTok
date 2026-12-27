@@ -151,4 +151,15 @@ describe('watchStreams', () => {
         expect(logger.debug).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/@nick.*TikTok is down/));
         expect(send).toHaveBeenCalledOnce();
     });
+
+    it('logs a channel that refuses the message, and still tells the others', async () => {
+        store.register({ ...NICK, channelId: 'c2' });
+        findProfile.mockResolvedValue(LIVE);
+        send.mockRejectedValueOnce(new Error('Missing Permissions'));
+        await runMinutes(2);
+        expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ message: expect.stringMatching(/@nick.*channel c1.*Missing Permissions/) })
+        );
+        expect(send).toHaveBeenCalledTimes(2);
+    });
 });
