@@ -2,6 +2,8 @@ import type { SqliteDatabase } from '@pookiesoft/bongbot-core';
 
 /** Remembers which streamer is announced in which channel, and their last stream. */
 export class StreamerStore {
+    private closed = false;
+
     constructor(private readonly database: SqliteDatabase) {
         database.exec(`
             CREATE TABLE IF NOT EXISTS registrations (
@@ -53,7 +55,11 @@ export class StreamerStore {
             .run(roomId, time, username);
     }
 
-    close(): void {}
+    close(): void {
+        if (this.closed) return;
+        this.closed = true;
+        this.database.close();
+    }
 
     private list(column: 'guildId' | 'username', value: string): Registration[] {
         return this.database.prepare(`SELECT * FROM registrations WHERE ${column} = ?`).all(value) as Registration[];
