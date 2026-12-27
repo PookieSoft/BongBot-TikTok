@@ -45,29 +45,28 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
         store.recordLive(username, roomId, now);
         for (const registration of registrations) {
             if (registration.roomId === roomId || now - registration.lastLiveAt <= DROPPED_STREAM_MS) continue;
-            try {
-                await notify(client, registration, profile);
-            } catch (error) {
-                logger.error(
-                    new Error(`Could not announce @${username} in channel ${registration.channelId}: ${error}`)
-                );
-            }
+            await send(username, registration.channelId, buildAnnouncement(client, registration, profile));
         }
     }
 
     async function removeMissing(username: string) {
         for (const { channelId } of store.listByUsername(username)) {
             store.unregister(username, channelId);
-            try {
-                await send(client, channelId, {
-                    content: `I can no longer find @${escapeMarkdown(username)} on TikTok, so I stopped checking. If they changed their name, use \`/register\` with the new one.`,
-                    allowedMentions: { parse: [] },
-                });
-            } catch (error) {
-                logger.error(
-                    new Error(`Could not tell that @${username} is missing in channel ${channelId}: ${error}`)
-                );
-            }
+            await send(username, channelId, {
+                content: `I can no longer find @${escapeMarkdown(username)} on TikTok, so I stopped checking. If they changed their name, use \`/register\` with the new one.`,
+                allowedMentions: { parse: [] },
+            });
+        }
+    }
+
+    /** logs a failure, so that the other channels still get their message */
+    async function send(username: string, channelId: string, message: MessageCreateOptions) {
+        try {
+            const channel = await client.channels.fetch(channelId);
+            if (!channel?.isSendable()) throw new Error('The bot cannot send messages there');
+            await channel.send(message);
+        } catch (error) {
+            logger.error(new Error(`Could not send the message about @${username} in channel ${channelId}: ${error}`));
         }
     }
 
@@ -80,32 +79,22 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
     };
 }
 
-async function send(client: NotifierClient, channelId: string, message: MessageCreateOptions) {
-    const channel = await client.channels.fetch(channelId);
-    if (!channel?.isSendable()) throw new Error('The bot cannot send messages there');
-    await channel.send(message);
-}
-
-async function notify(client: NotifierClient, registration: Registration, profile: TikTokProfile) {
-    const { channelId, username, twitch, instagram } = registration;
+function buildAnnouncement(
+    client: NotifierClient,
+    { username, twitch, instagram }: Registration,
+    { avatarUrl, displayName }: TikTokProfile
+): MessageCreateOptions {
     const links = [`[TikTok](https://www.tiktok.com/@${username}/live)`];
     if (twitch) links.push(`[Twitch](https://www.twitch.tv/${twitch})`);
     if (instagram) links.push(`[Instagram](https://www.instagram.com/${instagram}/live)`);
     const embed = new EmbedBuilder()
         .setTitle('🎵 Live Notification')
         .setColor(Colors.Purple)
-        .setThumbnail(profile.avatarUrl ?? null)
-        .addFields({
-            name: `⏱️ ${profile.displayName} is live!`,
-            value: `Watch on ${LINK_LIST.format(links)} now!`,
-        })
+        .setThumbnail(avatarUrl ?? null)
+        .addFields({ name: `⏱️ ${displayName} is live!`, value: `Watch on ${LINK_LIST.format(links)} now!` })
         .setFooter({ text: `BongBot • ${client.version ?? 'dev build'}`, iconURL: client.user?.displayAvatarURL() })
         .setTimestamp();
-    await send(client, channelId, {
-        content: '@everyone',
-        embeds: [embed],
-        allowedMentions: { parse: ['everyone'] },
-    });
+    return { content: '@everyone', embeds: [embed], allowedMentions: { parse: ['everyone'] } };
 }
 
 interface WatcherOptions {
