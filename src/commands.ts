@@ -49,9 +49,15 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
                 .setDescription('Stop announcing a TikTok streamer in this channel')
                 .addStringOption(buildUsernameOption),
             async execute(interaction: GuildInteraction) {
-                const username = readAccountName(interaction, 'username')!;
-                store.unregister(username, interaction.channelId);
-                return { content: `I will no longer announce @${username} here.`, allowedMentions: { parse: [] } };
+                try {
+                    const username = readAccountName(interaction, 'username')!;
+                    if (!store.unregister(username, interaction.channelId)) {
+                        throw new Error(`@${username} is not registered in this channel.`);
+                    }
+                    return { content: `I will no longer announce @${username} here.`, allowedMentions: { parse: [] } };
+                } catch (error) {
+                    return buildError(interaction, error);
+                }
             },
         },
     ];
