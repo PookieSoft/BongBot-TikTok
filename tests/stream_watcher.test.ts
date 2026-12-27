@@ -70,4 +70,9 @@ describe('watchStreams', () => {
             expect.objectContaining({ content: '@everyone', allowedMentions: { parse: ['everyone'] } })
         );
     });
+
+    it('says nothing while the streamer is offline', async () => {
+        await runMinutes(2);
+        expect(send).not.toHaveBeenCalled();
+    });
 });
