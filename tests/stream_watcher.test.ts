@@ -134,4 +134,12 @@ describe('watchStreams', () => {
         await runMinutes(2);
         expect(getEmbed().footer).toEqual({ text: 'BongBot • v1.0.0', icon_url: 'https://example.com/bot.jpg' });
     });
+
+    it('signs the message of a plain client as a dev build', async () => {
+        stop();
+        stop = watchStreams({ client: { user: null, channels: client.channels }, store, findProfile });
+        findProfile.mockResolvedValue(LIVE);
+        await runMinutes(3);
+        expect(getEmbed().footer).toEqual({ text: 'BongBot • dev build' });
+    });
 });
