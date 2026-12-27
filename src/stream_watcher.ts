@@ -5,17 +5,27 @@ import type { ProfileLookup } from './tiktok_profile.js';
 const CHECK_INTERVAL_MS = 2 * 60_000;
 
 /** Checks every streamer all day. Returns a function that stops it. */
-export function watchStreams({ store, findProfile }: WatcherOptions): () => void {
+export function watchStreams({ client, store, findProfile }: WatcherOptions): () => void {
     /** spreads the lookups, as TikTok blocks clients that ask too often */
     function checkAll() {
         const usernames = store.listUsernames();
         usernames.forEach((username, index) => {
-            setTimeout(() => findProfile(username), (index * CHECK_INTERVAL_MS) / usernames.length);
+            setTimeout(() => check(username), (index * CHECK_INTERVAL_MS) / usernames.length);
         });
+    }
+
+    async function check(username: string) {
+        await findProfile(username);
+        for (const { channelId } of store.listByUsername(username)) await notify(client, channelId);
     }
 
     const timer = setInterval(checkAll, CHECK_INTERVAL_MS);
     return () => clearInterval(timer);
+}
+
+async function notify(client: NotifierClient, channelId: string) {
+    const channel = await client.channels.fetch(channelId);
+    if (channel?.isSendable()) await channel.send({ content: '@everyone', allowedMentions: { parse: ['everyone'] } });
 }
 
 export interface WatcherOptions {

@@ -22,7 +22,7 @@ describe('watchStreams', () => {
         vi.resetAllMocks();
         vi.useFakeTimers({ now: new Date(2026, 0, 1, 3) });
         findProfile.mockResolvedValue(OFFLINE);
-        fetchChannel.mockResolvedValue({ send });
+        fetchChannel.mockResolvedValue({ isSendable: () => true, send });
         store = new StreamerStore(openSqliteDatabase(':memory:'));
         store.register(NICK);
         stop = watchStreams({ client, store, findProfile });
