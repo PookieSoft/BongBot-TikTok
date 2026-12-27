@@ -23,10 +23,12 @@ export class StreamerStore {
             .run(username, channelId, twitch, instagram);
     }
 
-    unregister(username: string, channelId: string): void {
-        this.database
-            .prepare('DELETE FROM registrations WHERE username = ? AND channelId = ?')
-            .run(username, channelId);
+    /** Returns whether the streamer was registered there. */
+    unregister(username: string, channelId: string): boolean {
+        const deleted = this.database
+            .prepare('DELETE FROM registrations WHERE username = ? AND channelId = ? RETURNING username')
+            .get(username, channelId);
+        return deleted !== undefined;
     }
 
     listByUsername(username: string): Streamer[] {
