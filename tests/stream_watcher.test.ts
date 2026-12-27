@@ -210,4 +210,12 @@ describe('watchStreams', () => {
         await runMinutes(2);
         expect(store.listUsernames()).toEqual([]);
     });
+
+    it('keeps an account that was found again within the day', async () => {
+        findProfile.mockResolvedValue(undefined);
+        await runMinutes(23 * 60);
+        findProfile.mockResolvedValueOnce(OFFLINE);
+        await runMinutes(23 * 60);
+        expect(store.listUsernames()).toEqual(['nick']);
+    });
 });
