@@ -24,43 +24,45 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
                 .addStringOption((option) =>
                     option.setName('instagram').setDescription('Their Instagram username, to add a link')
                 ),
-            async execute(interaction: GuildInteraction) {
-                try {
-                    checkMember(interaction);
-                    checkBot(interaction);
-                    const { channelId, guildId } = interaction;
-                    const username = readAccountName(interaction, 'username')!;
-                    const twitch = readAccountName(interaction, 'twitch');
-                    const instagram = readAccountName(interaction, 'instagram');
-                    const { displayName } = await findProfile(username);
-                    store.register({ username, channelId, guildId, twitch, instagram });
-                    return {
-                        content: `When **${displayName}** goes live on TikTok, I will mention @everyone here.`,
-                        allowedMentions: { parse: [] },
-                    };
-                } catch (error) {
-                    return buildError(interaction, error);
-                }
-            },
+            execute: reportErrors(async (interaction) => {
+                checkMember(interaction);
+                checkBot(interaction);
+                const { channelId, guildId } = interaction;
+                const username = readAccountName(interaction, 'username')!;
+                const twitch = readAccountName(interaction, 'twitch');
+                const instagram = readAccountName(interaction, 'instagram');
+                const { displayName } = await findProfile(username);
+                store.register({ username, channelId, guildId, twitch, instagram });
+                return {
+                    content: `When **${displayName}** goes live on TikTok, I will mention @everyone here.`,
+                    allowedMentions: { parse: [] },
+                };
+            }),
         },
         {
             data: new SlashCommandBuilder()
                 .setName('unregister')
                 .setDescription('Stop announcing a TikTok streamer in this channel')
                 .addStringOption(buildUsernameOption),
-            async execute(interaction: GuildInteraction) {
-                try {
-                    const username = readAccountName(interaction, 'username')!;
-                    if (!store.unregister(username, interaction.channelId)) {
-                        throw new Error(`@${username} is not registered in this channel.`);
-                    }
-                    return { content: `I will no longer announce @${username} here.`, allowedMentions: { parse: [] } };
-                } catch (error) {
-                    return buildError(interaction, error);
+            execute: reportErrors(async (interaction) => {
+                const username = readAccountName(interaction, 'username')!;
+                if (!store.unregister(username, interaction.channelId)) {
+                    throw new Error(`@${username} is not registered in this channel.`);
                 }
-            },
+                return { content: `I will no longer announce @${username} here.`, allowedMentions: { parse: [] } };
+            }),
         },
     ];
+}
+
+function reportErrors(handle: (interaction: GuildInteraction) => Promise<BaseMessageOptions>) {
+    return async (interaction: GuildInteraction) => {
+        try {
+            return await handle(interaction);
+        } catch (error) {
+            return buildError(interaction, error);
+        }
+    };
 }
 
 function buildUsernameOption(option: SlashCommandStringOption) {
