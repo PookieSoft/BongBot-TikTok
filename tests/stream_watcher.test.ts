@@ -39,4 +39,10 @@ describe('watchStreams', () => {
         expect(findProfile).toHaveBeenCalledTimes(720);
         expect(findProfile).toHaveBeenCalledWith('nick');
     });
+
+    it('stops checking when told to', async () => {
+        stop();
+        await runMinutes(2);
+        expect(findProfile).not.toHaveBeenCalled();
+    });
 });
