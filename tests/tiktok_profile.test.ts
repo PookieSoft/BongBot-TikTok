@@ -36,6 +36,10 @@ describe('createProfileLookup', () => {
         await expect(lookUp(toPage(user))).resolves.toEqual(profile);
     });
 
+    it('gives the name that TikTok shows', async () => {
+        await expect(lookUp(toPage({ nickname: 'Nick Name' }))).resolves.toHaveProperty('displayName', 'Nick Name');
+    });
+
     it.each([
         ['is empty', null],
         ['has no profile data', { data: Buffer.from('<html></html>') }],
