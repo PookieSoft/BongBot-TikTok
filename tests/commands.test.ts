@@ -5,7 +5,8 @@ import type { ChatInputCommandInteraction } from 'discord.js';
 import { createCommands } from '../src/commands.js';
 import { StreamerStore } from '../src/streamer_store.js';
 
-const { MentionEveryone } = PermissionFlagsBits;
+const { ViewChannel, SendMessages, EmbedLinks, MentionEveryone } = PermissionFlagsBits;
+const BOT_PERMISSIONS = [ViewChannel, SendMessages, EmbedLinks, MentionEveryone];
 
 describe('commands', () => {
     const findProfile = vi.fn();
@@ -19,12 +20,17 @@ describe('commands', () => {
 
     afterEach(() => store.close());
 
-    function run(name: string, options: Record<string, string> = {}, { member = [MentionEveryone] }: Setting = {}) {
+    function run(
+        name: string,
+        options: Record<string, string> = {},
+        { member = [MentionEveryone], bot = BOT_PERMISSIONS }: Setting = {}
+    ) {
         const interaction = {
             commandName: name,
             channelId: 'c1',
             guildId: 'g1',
             memberPermissions: new PermissionsBitField(member),
+            appPermissions: new PermissionsBitField(bot),
             options: { getString: (option: string) => options[option] ?? null },
         } as unknown as ChatInputCommandInteraction;
         const command = createCommands(store, findProfile).find(({ data }) => data.name === name);
@@ -83,8 +89,24 @@ describe('commands', () => {
         });
         expect(store.listUsernames()).toEqual([]);
     });
+
+    it.each([
+        ['View Channel', ViewChannel],
+        ['Send Messages', SendMessages],
+        ['Embed Links', EmbedLinks],
+        ['Mention Everyone', MentionEveryone],
+    ])('/register names the %s permission if the bot lacks it', async (name, permission) => {
+        const bot = BOT_PERMISSIONS.filter((other) => other !== permission);
+        const reply = await run('register', { username: 'nick' }, { bot });
+        expect(reply).toMatchObject({
+            isError: true,
+            embeds: [{ description: `In this channel, I still need these permissions: ${name}` }],
+        });
+        expect(store.listUsernames()).toEqual([]);
+    });
 });
 
 interface Setting {
     member?: bigint[];
+    bot?: bigint[];
 }
