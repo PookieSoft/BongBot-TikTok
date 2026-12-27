@@ -46,6 +46,7 @@ async function notify(client: NotifierClient, registration: Registration, profil
             name: `⏱️ ${profile.displayName} is live!`,
             value: `Watch on ${buildLinks(registration)} now!`,
         })
+        .setFooter({ text: `BongBot • ${client.version}`, iconURL: client.user?.displayAvatarURL() })
         .setTimestamp();
     await channel.send({ content: '@everyone', embeds: [embed], allowedMentions: { parse: ['everyone'] } });
 }
@@ -63,4 +64,5 @@ export interface WatcherOptions {
     findProfile: ProfileLookup;
 }
 
-export type NotifierClient = Pick<Client, 'channels'>;
+/** Any discord.js client will do. BongBot's also has a version, for the footer. */
+export type NotifierClient = Pick<Client, 'user' | 'channels'> & { version?: string };
