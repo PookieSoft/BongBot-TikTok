@@ -10,6 +10,8 @@ import type { StreamerStore } from './streamer_store.js';
 import type { ProfileLookup } from './tiktok_profile.js';
 
 const ACCOUNT_NAME = /^[\w.]{1,30}$/;
+/** as many of the longest names as fit in an embed */
+const MAX_LISTED = 25;
 
 export function createCommands(store: StreamerStore, findProfile: ProfileLookup): LiveCommand[] {
     return [
@@ -62,6 +64,8 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
                     return `[@${escapeMarkdown(username)}](https://www.tiktok.com/@${username}) in <#${channelId}>`;
                 });
                 if (!lines.length) return { content: 'No streamers are registered yet. Add one with `/register`.' };
+                const hidden = lines.splice(MAX_LISTED).length;
+                if (hidden) lines.push(`…and ${hidden} more`);
                 return { embeds: [{ title: 'TikTok streamers', description: lines.join('\n') }] };
             }),
         },
