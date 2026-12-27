@@ -2,10 +2,11 @@ import { SlashCommandBuilder } from 'discord.js';
 import { buildError } from '@pookiesoft/bongbot-core';
 import type { BaseMessageOptions, ChatInputCommandInteraction, SlashCommandOptionsOnlyBuilder } from 'discord.js';
 import type { StreamerStore } from './streamer_store.js';
+import type { ProfileLookup } from './tiktok_profile.js';
 
 const ACCOUNT_NAME = /^[\w.]{1,30}$/;
 
-export function createCommands(store: StreamerStore): LiveCommand[] {
+export function createCommands(store: StreamerStore, _findProfile: ProfileLookup): LiveCommand[] {
     return [
         {
             data: new SlashCommandBuilder()

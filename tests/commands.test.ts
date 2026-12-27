@@ -1,13 +1,16 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
 import type { ChatInputCommandInteraction } from 'discord.js';
 import { createCommands } from '../src/commands.js';
 import { StreamerStore } from '../src/streamer_store.js';
 
 describe('commands', () => {
+    const findProfile = vi.fn();
     let store: StreamerStore;
 
     beforeEach(() => {
+        vi.resetAllMocks();
+        findProfile.mockResolvedValue({ displayName: 'Nick Name' });
         store = new StreamerStore(openSqliteDatabase(':memory:'));
     });
 
@@ -20,7 +23,7 @@ describe('commands', () => {
             guildId: 'g1',
             options: { getString: (option: string) => options[option] ?? null },
         } as unknown as ChatInputCommandInteraction;
-        const command = createCommands(store).find(({ data }) => data.name === name);
+        const command = createCommands(store, findProfile).find(({ data }) => data.name === name);
         return command!.execute(interaction);
     }
 
@@ -46,6 +49,16 @@ describe('commands', () => {
         expect(reply).toMatchObject({
             isError: true,
             embeds: [{ description: 'The twitch option is not a valid account name.' }],
+        });
+        expect(store.listUsernames()).toEqual([]);
+    });
+
+    it('/register refuses an account that TikTok does not know', async () => {
+        findProfile.mockRejectedValue(new Error('TikTok returned no profile for @nick'));
+        const reply = await run('register', { username: 'nick' });
+        expect(reply).toMatchObject({
+            isError: true,
+            embeds: [{ description: 'TikTok returned no profile for @nick' }],
         });
         expect(store.listUsernames()).toEqual([]);
     });
