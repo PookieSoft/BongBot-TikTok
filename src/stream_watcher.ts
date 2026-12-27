@@ -42,7 +42,13 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
         }
     }
 
-    const timer = setInterval(checkAll, CHECK_INTERVAL_MS);
+    const timer = setInterval(() => {
+        try {
+            checkAll();
+        } catch (error) {
+            logger.error(new Error(`Could not check the streamers: ${error}`));
+        }
+    }, CHECK_INTERVAL_MS);
     return () => clearInterval(timer);
 }
 
