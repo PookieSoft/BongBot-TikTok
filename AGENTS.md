@@ -22,11 +22,10 @@ The rules in this file are specific to this project and take precedence over the
 ## Project Structure
 
 - `src/` - Main source code
-    - `standalone.ts` - Entry point for the standalone bot
+    - `standalone.ts` - Entry point for the standalone bot: starts the notifications and registers their commands
     - `index.ts` - Package exports for composite bots
     - `live_notifications.ts` - `startLiveNotifications`: joins the parts below, and holds the package's public types
     - `commands/` - One file per slash command
-        - `build_commands.ts` - Starts the notifications and registers their commands, for the standalone bot
         - `shared/permissions.ts` - What the member and the bot must be allowed to do
         - `shared/account_name.ts` - The username option, and reading account names
     - `services/stream_watcher.ts` - Checks every streamer every 2 minutes, and announces each new stream
