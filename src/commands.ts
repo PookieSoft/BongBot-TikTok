@@ -1,4 +1,4 @@
-import { SlashCommandBuilder } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { buildError } from '@pookiesoft/bongbot-core';
 import type { BaseMessageOptions, ChatInputCommandInteraction, SlashCommandOptionsOnlyBuilder } from 'discord.js';
 import type { StreamerStore } from './streamer_store.js';
@@ -23,6 +23,7 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
                 ),
             async execute(interaction: GuildInteraction) {
                 try {
+                    checkMember(interaction);
                     const { channelId, guildId } = interaction;
                     const username = readAccountName(interaction, 'username')!;
                     const twitch = readAccountName(interaction, 'twitch');
@@ -39,6 +40,12 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
             },
         },
     ];
+}
+
+/** Each announcement mentions everyone, so only members who may do that themselves can manage them. */
+function checkMember({ memberPermissions }: GuildInteraction) {
+    if (memberPermissions.has(PermissionFlagsBits.MentionEveryone)) return;
+    throw new Error('You need permission to mention @everyone in this channel.');
 }
 
 function readAccountName({ options }: GuildInteraction, option: string): string | null {
