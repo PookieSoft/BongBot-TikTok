@@ -33,7 +33,12 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
         store.recordLive(username, roomId, now);
         for (const registration of registrations) {
             if (registration.roomId === roomId || now - registration.lastLiveAt <= DROPPED_STREAM_MS) continue;
-            await notify(client, registration, profile);
+            try {
+                await notify(client, registration, profile);
+            } catch (error) {
+                const { channelId } = registration;
+                logger.error(new Error(`Could not announce @${username} in channel ${channelId}: ${error}`));
+            }
         }
     }
 
