@@ -22,57 +22,53 @@ const MAX_LISTED = 25;
 
 export function createCommands(store: StreamerStore, findProfile: ProfileLookup): LiveCommand[] {
     return [
-        {
-            ...buildCommand(
-                new SlashCommandBuilder()
-                    .setName('register')
-                    .setDescription('Announce in this channel when a TikTok streamer goes live')
-                    .addStringOption(buildUsernameOption)
-                    .addStringOption((option) =>
-                        option.setName('twitch').setDescription('Their Twitch username, to add a link')
-                    )
-                    .addStringOption((option) =>
-                        option.setName('instagram').setDescription('Their Instagram username, to add a link')
-                    ),
-                async (interaction) => {
-                    checkMember(interaction);
-                    checkBot(interaction);
-                    const { channelId, guildId } = interaction;
-                    const username = readAccountName(interaction, 'username')!;
-                    const twitch = readAccountName(interaction, 'twitch');
-                    const instagram = readAccountName(interaction, 'instagram');
-                    const profile = await findProfile(username);
-                    if (!profile) throw new Error(`TikTok has no account named @${username}.`);
-                    store.clearMissing(username);
-                    store.register({ username, channelId, guildId, twitch, instagram });
-                    return {
-                        content: `When **${escapeMarkdown(profile.displayName)}** goes live on TikTok, I will announce it here.`,
-                        allowedMentions: { parse: [] },
-                    };
+        buildCommand(
+            new SlashCommandBuilder()
+                .setName('register')
+                .setDescription('Announce in this channel when a TikTok streamer goes live')
+                .addStringOption(buildUsernameOption)
+                .addStringOption((option) =>
+                    option.setName('twitch').setDescription('Their Twitch username, to add a link')
+                )
+                .addStringOption((option) =>
+                    option.setName('instagram').setDescription('Their Instagram username, to add a link')
+                ),
+            async (interaction) => {
+                checkMember(interaction);
+                checkBot(interaction);
+                const { channelId, guildId } = interaction;
+                const username = readAccountName(interaction, 'username')!;
+                const twitch = readAccountName(interaction, 'twitch');
+                const instagram = readAccountName(interaction, 'instagram');
+                const profile = await findProfile(username);
+                if (!profile) throw new Error(`TikTok has no account named @${username}.`);
+                store.clearMissing(username);
+                store.register({ username, channelId, guildId, twitch, instagram });
+                return {
+                    content: `When **${escapeMarkdown(profile.displayName)}** goes live on TikTok, I will announce it here.`,
+                    allowedMentions: { parse: [] },
+                };
+            },
+            MessageFlags.Ephemeral
+        ),
+        buildCommand(
+            new SlashCommandBuilder()
+                .setName('unregister')
+                .setDescription('Stop announcing a TikTok streamer in this channel')
+                .addStringOption(buildUsernameOption),
+            async (interaction) => {
+                checkMember(interaction);
+                const username = readAccountName(interaction, 'username')!;
+                if (!store.unregister(username, interaction.channelId)) {
+                    throw new Error(`@${username} is not registered in this channel.`);
                 }
-            ),
-            msgFlag: MessageFlags.Ephemeral,
-        },
-        {
-            ...buildCommand(
-                new SlashCommandBuilder()
-                    .setName('unregister')
-                    .setDescription('Stop announcing a TikTok streamer in this channel')
-                    .addStringOption(buildUsernameOption),
-                async (interaction) => {
-                    checkMember(interaction);
-                    const username = readAccountName(interaction, 'username')!;
-                    if (!store.unregister(username, interaction.channelId)) {
-                        throw new Error(`@${username} is not registered in this channel.`);
-                    }
-                    return {
-                        content: `I will no longer announce @${escapeMarkdown(username)} here.`,
-                        allowedMentions: { parse: [] },
-                    };
-                }
-            ),
-            msgFlag: MessageFlags.Ephemeral,
-        },
+                return {
+                    content: `I will no longer announce @${escapeMarkdown(username)} here.`,
+                    allowedMentions: { parse: [] },
+                };
+            },
+            MessageFlags.Ephemeral
+        ),
         buildCommand(
             new SlashCommandBuilder()
                 .setName('streamers')
@@ -92,7 +88,8 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
 
 function buildCommand(
     data: SlashCommandOptionsOnlyBuilder,
-    handle: (interaction: GuildInteraction) => Promise<BaseMessageOptions>
+    handle: (interaction: GuildInteraction) => Promise<BaseMessageOptions>,
+    msgFlag?: MessageFlags.Ephemeral
 ): LiveCommand {
     return {
         data: data.setContexts(InteractionContextType.Guild),
@@ -103,6 +100,7 @@ function buildCommand(
                 return buildError(interaction, error);
             }
         },
+        msgFlag,
         fullDesc: data.toJSON() as LiveCommand['fullDesc'],
     };
 }
