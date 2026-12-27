@@ -39,7 +39,7 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
                 store.clearMissing(username);
                 store.register({ username, channelId, guildId, twitch, instagram });
                 return {
-                    content: `When **${escapeMarkdown(profile.displayName)}** goes live on TikTok, I will mention @everyone here.`,
+                    content: `When **${escapeMarkdown(profile.displayName)}** goes live on TikTok, I will announce it here.`,
                     allowedMentions: { parse: [] },
                 };
             }
