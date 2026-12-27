@@ -170,6 +170,18 @@ describe('commands', () => {
         const contexts = createCommands(store, findProfile).map(({ data }) => data.toJSON().contexts);
         expect(contexts).toEqual(Array(3).fill([InteractionContextType.Guild]));
     });
+
+    it("explain their options in BongBot's /help", () => {
+        const [register] = createCommands(store, findProfile);
+        expect(register.fullDesc).toMatchObject({
+            description: 'Announce in this channel when a TikTok streamer goes live',
+            options: [
+                { name: 'username', description: 'Their TikTok username' },
+                { name: 'twitch', description: 'Their Twitch username, to add a link' },
+                { name: 'instagram', description: 'Their Instagram username, to add a link' },
+            ],
+        });
+    });
 });
 
 interface Setting {
