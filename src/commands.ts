@@ -40,6 +40,12 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
                 }
             },
         },
+        {
+            data: new SlashCommandBuilder()
+                .setName('unregister')
+                .setDescription('Stop announcing a TikTok streamer in this channel'),
+            execute: async () => ({}),
+        },
     ];
 }
 

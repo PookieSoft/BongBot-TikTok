@@ -8,6 +8,8 @@ import { StreamerStore } from '../src/streamer_store.js';
 const { ViewChannel, SendMessages, SendMessagesInThreads, EmbedLinks, MentionEveryone } = PermissionFlagsBits;
 const BOT_PERMISSIONS = [ViewChannel, SendMessages, EmbedLinks, MentionEveryone];
 
+const NICK = { username: 'nick', channelId: 'c1', guildId: 'g1', twitch: null, instagram: null };
+
 describe('commands', () => {
     const findProfile = vi.fn();
     let store: StreamerStore;
@@ -110,6 +112,14 @@ describe('commands', () => {
         const bot = [ViewChannel, SendMessagesInThreads, EmbedLinks, MentionEveryone];
         await run('register', { username: 'nick' }, { bot, isThread: true });
         expect(store.listUsernames()).toEqual(['nick']);
+    });
+
+    it('/unregister stops the announcements in this channel only', async () => {
+        store.register(NICK);
+        store.register({ ...NICK, channelId: 'c2' });
+        const reply = await run('unregister', { username: '@Nick' });
+        expect(reply).toEqual({ content: 'I will no longer announce @nick here.', allowedMentions: { parse: [] } });
+        expect(store.listByGuild('g1')).toMatchObject([{ channelId: 'c2' }]);
     });
 });
 
