@@ -15,7 +15,8 @@ export function watchStreams({ client, store, findProfile }: WatcherOptions): ()
     }
 
     async function check(username: string) {
-        await findProfile(username);
+        const { roomId } = await findProfile(username);
+        if (!roomId) return;
         for (const { channelId } of store.listByUsername(username)) await notify(client, channelId);
     }
 
