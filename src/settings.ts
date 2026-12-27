@@ -1,4 +1,4 @@
-const HOUR = /^(\d|1\d|2[0-3])$/;
+const HOUR = /^([01]?\d|2[0-3])$/;
 
 /** Returns nothing if TIKTOK_USERNAME is not set, which turns notifications off. */
 export function readSettings(env: NodeJS.ProcessEnv = process.env): LiveSettings | undefined {
