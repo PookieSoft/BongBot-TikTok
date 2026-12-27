@@ -254,4 +254,14 @@ describe('watchStreams', () => {
         expect(findProfile).toHaveBeenCalledOnce();
         expect(logger.error).not.toHaveBeenCalled();
     });
+
+    it('neither counts a failed lookup as missing, nor starts the day again', async () => {
+        findProfile.mockResolvedValue(undefined);
+        await runMinutes(12 * 60);
+        findProfile.mockRejectedValueOnce(new Error('TikTok is down'));
+        await runMinutes(12 * 60);
+        expect(store.listUsernames()).toEqual(['nick']);
+        await runMinutes(2);
+        expect(store.listUsernames()).toEqual([]);
+    });
 });
