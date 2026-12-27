@@ -32,12 +32,13 @@ describe('published types, in a bot without bongbot-core', () => {
         () => {
             const errors = compile(`
                 import type { Client } from 'discord.js';
-                import { startLiveNotifier } from '@pookiesoft/bongbot-tiktok';
+                import { startLiveNotifications } from '@pookiesoft/bongbot-tiktok';
 
-                export function run(client: Client) {
-                    startLiveNotifier(client);
+                export async function run(client: Client<true>) {
+                    const commands = startLiveNotifications(client);
+                    await client.application.commands.set(commands.map(({ data }) => data));
                     // @ts-expect-error a number is not a client
-                    startLiveNotifier(5);
+                    startLiveNotifications(5);
                 }
             `);
             expect(errors).toEqual([]);

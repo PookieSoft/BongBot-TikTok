@@ -1,5 +1,3 @@
-export { startLiveNotifier } from './live_notifier.js';
-export type { LiveNotifierOptions, NotifierClient, NotifierLogger } from './live_notifier.js';
-export { readSettings } from './settings.js';
-export type { LiveSettings } from './settings.js';
-export type { ProfileLookup, TikTokProfile } from './tiktok_profile.js';
+export { startLiveNotifications } from './live_notifications.js';
+export type { LiveCommand, LiveNotificationsOptions, NotifierClient, NotifierLogger } from './live_notifications.js';
+export type { ProfileLookup, TikTokProfile } from './providers/types.js';

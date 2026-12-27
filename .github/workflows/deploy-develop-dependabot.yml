@@ -24,11 +24,6 @@ jobs:
             sync-bun-lock: false
             build-docker: true
             smoke-test: true
-            # made-up settings: Discord has no channel 1, so the test can never notify anyone
-            smoke-test-env: |
-                TIKTOK_USERNAME=tiktok
-                LIVE_DISPLAY_NAME=TikTok
-                TIKTOK_LIVE_CHANNEL_IDS=1
             docker-image-name: bongbot-tiktok-dependabot
             environment: Dev
         secrets: inherit

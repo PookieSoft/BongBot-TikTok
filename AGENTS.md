@@ -4,7 +4,7 @@
 
 Tells Discord channels when a TikTok streamer goes live. It runs standalone (Node, in Docker) and is also published as a package that composite bots start. Shared infrastructure (start-up, HTTP client, loggers) lives in the `@pookiesoft/bongbot-core` package.
 
-The code was migrated from BongBot's `src/commands/naniko.ts`. It has no slash commands.
+Its commands are `/register`, `/unregister` and `/streamers`.
 
 ## Tech Stack:
 
@@ -22,15 +22,22 @@ The rules in this file are specific to this project and take precedence over the
 ## Project Structure
 
 - `src/` - Main source code
-    - `standalone.ts` - Entry point for the standalone bot
+    - `standalone.ts` - Entry point for the standalone bot: starts the notifications and registers their commands
     - `index.ts` - Package exports for composite bots
-    - `live_notifier.ts` - `startLiveNotifier`: checks every minute during the live hours, and sends the message
-    - `tiktok_profile.ts` - Reads a user's TikTok page to see whether they are live
-    - `settings.ts` - `readSettings`: reads and checks the environment variables
+    - `live_notifications.ts` - `startLiveNotifications`: joins the parts below, and holds the package's public types
+    - `commands/` - One file per slash command
+        - `shared/permissions.ts` - What the member must be allowed to do
+        - `shared/account_name.ts` - The username option, and reading account names
+    - `services/stream_watcher.ts` - Checks every streamer every 2 minutes, and announces each new stream
+    - `providers/` - Where the data comes from
+        - `types.ts` - The `ProfileLookup` contract, and the shape of streamers and profiles
+        - `sqlite_streamer_store.ts` - Keeps the registered streamers and their last stream in SQLite
+        - `tiktok_profile.ts` - Reads a user's TikTok page to see whether they are live
 - `tests/` - Test files, mirroring the `src/` layout
     - `setup.ts` - A silent logger, so tests never write to `logs/`
+    - `utils/` - Shared test helpers
 - `daemons/` - systemd units for production and per-branch dev deployments
-- `logs/` - Runtime logs (in `.gitignore`, never commit)
+- `data/`, `logs/` - The database and runtime logs (in `.gitignore`, never commit)
 
 ## Important Notes
 
@@ -83,7 +90,7 @@ npm run build-dev
 npm test
 
 # Run a single test file (coverage off, as one file cannot reach 100%)
-npx vitest run --coverage.enabled=false tests/settings.test.ts
+npx vitest run --coverage.enabled=false tests/commands/register.test.ts
 
 # Check types and formatting
 npm run typecheck
@@ -93,6 +100,6 @@ npm run format:check
 ### Testing Setup
 
 - Import test APIs from `vitest`; globals are not enabled.
-- Pass fakes in through `startLiveNotifier`'s options and `createProfileLookup`'s caller. No test may reach TikTok or Discord.
+- Pass fakes in through the parameters of `startLiveNotifications`, `watchStreams`, the `create…Command` functions and `createProfileLookup`. No test may reach TikTok or Discord.
 - Use `vi.useFakeTimers()` for time-dependent tests.
 - `npm test` writes `coverage/` and `test-results/junit.xml`, which the shared CI reads. Keep those reporters when changing the config.

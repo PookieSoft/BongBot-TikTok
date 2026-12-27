@@ -1,7 +1,4 @@
-import { basicStart } from '@pookiesoft/bongbot-core';
-import { startLiveNotifier } from './live_notifier.js';
-import { readSettings } from './settings.js';
+import { basicStart, commandBuilder } from '@pookiesoft/bongbot-core';
+import { startLiveNotifications } from './live_notifications.js';
 
-/** read first, so that wrong settings stop the bot before it goes online */
-const settings = readSettings();
-startLiveNotifier(await basicStart('PookieSoft', 'BongBot-TikTok', () => []), { settings });
+await basicStart('PookieSoft', 'BongBot-TikTok', (bot) => commandBuilder(bot, startLiveNotifications(bot)));

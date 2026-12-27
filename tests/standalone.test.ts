@@ -1,35 +1,20 @@
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { vi, describe, it, expect } from 'vitest';
 
-const FAKE_BOT = { user: null };
-const SETTINGS = { username: 'nick' };
-const mockBasicStart = vi.fn();
-const mockReadSettings = vi.fn();
-const mockStartLiveNotifier = vi.fn();
+const BOT = {};
+const COMMANDS = [{ data: { name: 'register' } }];
+const basicStart = vi.fn();
+const commandBuilder = vi.fn().mockReturnValue(['command JSON']);
+const startLiveNotifications = vi.fn().mockReturnValue(COMMANDS);
 
-vi.doMock('@pookiesoft/bongbot-core', () => ({ basicStart: mockBasicStart }));
-vi.doMock('../src/settings.js', () => ({ readSettings: mockReadSettings }));
-vi.doMock('../src/live_notifier.js', () => ({ startLiveNotifier: mockStartLiveNotifier }));
+vi.doMock('@pookiesoft/bongbot-core', () => ({ basicStart, commandBuilder }));
+vi.doMock('../src/live_notifications.js', () => ({ startLiveNotifications }));
 
 describe('standalone (TikTok bot entry point)', () => {
-    beforeEach(() => {
-        vi.resetModules();
-        vi.resetAllMocks();
-        mockBasicStart.mockResolvedValue(FAKE_BOT);
-        mockReadSettings.mockReturnValue(SETTINGS);
-    });
-
-    it('starts a bot without commands, and the notifier', async () => {
+    it('starts a bot with the notifications and their commands', async () => {
         await import('../src/standalone.js');
-        expect(mockBasicStart).toHaveBeenCalledExactlyOnceWith('PookieSoft', 'BongBot-TikTok', expect.any(Function));
-        expect(mockBasicStart.mock.calls[0][2]()).toEqual([]);
-        expect(mockStartLiveNotifier).toHaveBeenCalledExactlyOnceWith(FAKE_BOT, { settings: SETTINGS });
-    });
-
-    it('does not go online with wrong settings', async () => {
-        mockReadSettings.mockImplementation(() => {
-            throw new Error('LIVE_DISPLAY_NAME is required');
-        });
-        await expect(import('../src/standalone.js')).rejects.toThrow('LIVE_DISPLAY_NAME is required');
-        expect(mockBasicStart).not.toHaveBeenCalled();
+        expect(basicStart).toHaveBeenCalledExactlyOnceWith('PookieSoft', 'BongBot-TikTok', expect.any(Function));
+        expect(basicStart.mock.calls[0][2](BOT)).toEqual(['command JSON']);
+        expect(startLiveNotifications).toHaveBeenCalledExactlyOnceWith(BOT);
+        expect(commandBuilder).toHaveBeenCalledExactlyOnceWith(BOT, COMMANDS);
     });
 });
