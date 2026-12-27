@@ -36,6 +36,7 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
             if (store.recordMissing(username) >= MISSING_CHECKS) removeMissing(username);
             return;
         }
+        store.clearMissing(username);
         if (!profile.roomId) return;
         const { roomId } = profile;
         const registrations = store.listByUsername(username);
