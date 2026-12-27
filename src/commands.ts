@@ -36,6 +36,7 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
                 const instagram = readAccountName(interaction, 'instagram');
                 const profile = await findProfile(username);
                 if (!profile) throw new Error(`TikTok has no account named @${username}.`);
+                store.clearMissing(username);
                 store.register({ username, channelId, guildId, twitch, instagram });
                 return {
                     content: `When **${escapeMarkdown(profile.displayName)}** goes live on TikTok, I will mention @everyone here.`,
