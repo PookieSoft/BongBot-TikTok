@@ -1,5 +1,5 @@
 import { escapeMarkdown, SlashCommandBuilder } from 'discord.js';
-import { buildCommand } from './shared/live_command.js';
+import { buildCommand } from './shared/build_command.js';
 import type { LiveCommand } from '../live_notifications.js';
 import type { StreamerStore } from '../providers/types.js';
 

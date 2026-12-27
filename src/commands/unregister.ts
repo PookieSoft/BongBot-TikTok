@@ -1,5 +1,7 @@
 import { escapeMarkdown, MessageFlags, SlashCommandBuilder } from 'discord.js';
-import { buildCommand, buildUsernameOption, checkMember, readAccountName } from './shared/live_command.js';
+import { buildUsernameOption, readAccountName } from './shared/account_name.js';
+import { buildCommand } from './shared/build_command.js';
+import { checkMember } from './shared/permissions.js';
 import type { LiveCommand } from '../live_notifications.js';
 import type { StreamerStore } from '../providers/types.js';
 

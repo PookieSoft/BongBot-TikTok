@@ -1,8 +1,9 @@
-import { escapeMarkdown, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
-import { buildCommand, buildUsernameOption, checkMember, readAccountName } from './shared/live_command.js';
+import { escapeMarkdown, MessageFlags, SlashCommandBuilder } from 'discord.js';
+import { buildUsernameOption, readAccountName } from './shared/account_name.js';
+import { buildCommand } from './shared/build_command.js';
+import { checkBot, checkMember } from './shared/permissions.js';
 import type { LiveCommand } from '../live_notifications.js';
 import type { ProfileLookup, StreamerStore } from '../providers/types.js';
-import type { GuildInteraction } from './shared/live_command.js';
 
 export function createRegisterCommand(store: StreamerStore, findProfile: ProfileLookup): LiveCommand {
     return buildCommand(
@@ -34,16 +35,4 @@ export function createRegisterCommand(store: StreamerStore, findProfile: Profile
         },
         MessageFlags.Ephemeral
     );
-}
-
-function checkBot({ appPermissions, channel }: GuildInteraction) {
-    const missing = appPermissions.missing([
-        PermissionFlagsBits.ViewChannel,
-        channel?.isThread() ? PermissionFlagsBits.SendMessagesInThreads : PermissionFlagsBits.SendMessages,
-        PermissionFlagsBits.EmbedLinks,
-        PermissionFlagsBits.MentionEveryone,
-    ]);
-    if (!missing.length) return;
-    const names = missing.map((name) => name.replace(/\B[A-Z]/g, ' $&'));
-    throw new Error(`In this channel, I still need these permissions: ${names.join(', ')}`);
 }
