@@ -53,23 +53,26 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
             ),
             msgFlag: MessageFlags.Ephemeral,
         },
-        buildCommand(
-            new SlashCommandBuilder()
-                .setName('unregister')
-                .setDescription('Stop announcing a TikTok streamer in this channel')
-                .addStringOption(buildUsernameOption),
-            async (interaction) => {
-                checkMember(interaction);
-                const username = readAccountName(interaction, 'username')!;
-                if (!store.unregister(username, interaction.channelId)) {
-                    throw new Error(`@${username} is not registered in this channel.`);
+        {
+            ...buildCommand(
+                new SlashCommandBuilder()
+                    .setName('unregister')
+                    .setDescription('Stop announcing a TikTok streamer in this channel')
+                    .addStringOption(buildUsernameOption),
+                async (interaction) => {
+                    checkMember(interaction);
+                    const username = readAccountName(interaction, 'username')!;
+                    if (!store.unregister(username, interaction.channelId)) {
+                        throw new Error(`@${username} is not registered in this channel.`);
+                    }
+                    return {
+                        content: `I will no longer announce @${escapeMarkdown(username)} here.`,
+                        allowedMentions: { parse: [] },
+                    };
                 }
-                return {
-                    content: `I will no longer announce @${escapeMarkdown(username)} here.`,
-                    allowedMentions: { parse: [] },
-                };
-            }
-        ),
+            ),
+            msgFlag: MessageFlags.Ephemeral,
+        },
         buildCommand(
             new SlashCommandBuilder()
                 .setName('streamers')
