@@ -81,4 +81,14 @@ describe('watchStreams', () => {
         await runMinutes(48 * 60);
         expect(send).toHaveBeenCalledOnce();
     });
+
+    it('does not announce a stream that only dropped for a while', async () => {
+        findProfile.mockResolvedValue(LIVE);
+        await runMinutes(2);
+        findProfile.mockResolvedValue(OFFLINE);
+        await runMinutes(12);
+        findProfile.mockResolvedValue({ ...LIVE, roomId: 'room2' });
+        await runMinutes(60);
+        expect(send).toHaveBeenCalledOnce();
+    });
 });
