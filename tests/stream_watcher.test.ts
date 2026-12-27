@@ -243,4 +243,15 @@ describe('watchStreams', () => {
         expect(send).toHaveBeenCalledTimes(2);
         expect(store.listUsernames()).toEqual([]);
     });
+
+    it('stays silent when it stops during a lookup', async () => {
+        findProfile.mockImplementation(async () => {
+            stop();
+            store.close();
+            return OFFLINE;
+        });
+        await runMinutes(2);
+        expect(findProfile).toHaveBeenCalledOnce();
+        expect(logger.error).not.toHaveBeenCalled();
+    });
 });
