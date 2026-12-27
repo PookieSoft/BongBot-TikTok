@@ -17,7 +17,12 @@ export function watchStreams({ client, store, findProfile }: WatcherOptions): ()
     async function check(username: string) {
         const { roomId } = await findProfile(username);
         if (!roomId) return;
-        for (const { channelId } of store.listByUsername(username)) await notify(client, channelId);
+        const registrations = store.listByUsername(username);
+        store.recordLive(username, roomId, Date.now());
+        for (const registration of registrations) {
+            if (registration.roomId === roomId) continue;
+            await notify(client, registration.channelId);
+        }
     }
 
     const timer = setInterval(checkAll, CHECK_INTERVAL_MS);
