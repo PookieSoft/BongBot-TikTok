@@ -3,6 +3,12 @@ import { PermissionsBitField } from 'discord.js';
 import type { ChatInputCommandInteraction, Client } from 'discord.js';
 import { startLiveNotifications } from '../src/live_notifications.js';
 
+const { mockOnShutdown } = vi.hoisted(() => ({ mockOnShutdown: vi.fn() }));
+vi.mock('@pookiesoft/bongbot-core', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    onShutdown: mockOnShutdown,
+}));
+
 const CHECK_INTERVAL_MS = 2 * 60_000;
 
 describe('startLiveNotifications', () => {
@@ -27,6 +33,17 @@ describe('startLiveNotifications', () => {
         await commands.find(({ data }) => data.name === 'register')?.execute(buildInteraction());
         await vi.advanceTimersByTimeAsync(CHECK_INTERVAL_MS + 1_000);
         expect(send).toHaveBeenCalledOnce();
+    });
+
+    it('stops checking and closes its database when the bot stops', async () => {
+        const commands = startLiveNotifications(client, { databasePath: ':memory:', findProfile, logger });
+        expect(mockOnShutdown).toHaveBeenCalledOnce();
+        mockOnShutdown.mock.calls[0][1]();
+        await vi.advanceTimersByTimeAsync(CHECK_INTERVAL_MS + 1_000);
+        expect(logger.error).not.toHaveBeenCalled();
+        await expect(commands[2].execute(buildInteraction())).resolves.toMatchObject({
+            embeds: [{ description: 'database is not open' }],
+        });
     });
 });
 
