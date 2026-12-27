@@ -15,7 +15,8 @@ export class StreamerStore {
                 roomId TEXT,
                 lastLiveAt INTEGER NOT NULL DEFAULT 0,
                 PRIMARY KEY (username, channelId)
-            )
+            );
+            CREATE TABLE IF NOT EXISTS missing (username TEXT PRIMARY KEY, count INTEGER NOT NULL)
         `);
     }
 
@@ -55,8 +56,15 @@ export class StreamerStore {
             .run(roomId, time, username);
     }
 
-    recordMissing(_username: string): number {
-        return 0;
+    /** Returns how often the account was missing in a row. */
+    recordMissing(username: string): number {
+        const row = this.database
+            .prepare(
+                `INSERT INTO missing (username, count) VALUES (?, 1)
+                ON CONFLICT DO UPDATE SET count = count + 1 RETURNING count`
+            )
+            .get(username) as { count: number };
+        return row.count;
     }
 
     close(): void {
