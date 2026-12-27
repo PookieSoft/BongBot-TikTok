@@ -27,9 +27,12 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
                     const username = readAccountName(interaction, 'username')!;
                     const twitch = readAccountName(interaction, 'twitch');
                     const instagram = readAccountName(interaction, 'instagram');
-                    await findProfile(username);
+                    const { displayName } = await findProfile(username);
                     store.register({ username, channelId, guildId, twitch, instagram });
-                    return {};
+                    return {
+                        content: `When **${displayName}** goes live on TikTok, I will mention @everyone here.`,
+                        allowedMentions: { parse: [] },
+                    };
                 } catch (error) {
                     return buildError(interaction, error);
                 }
