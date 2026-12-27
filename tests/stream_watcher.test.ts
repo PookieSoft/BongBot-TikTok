@@ -45,4 +45,12 @@ describe('watchStreams', () => {
         await runMinutes(2);
         expect(findProfile).not.toHaveBeenCalled();
     });
+
+    it('spreads the checks of several streamers', async () => {
+        store.register({ ...NICK, username: 'zoe' });
+        await runMinutes(2);
+        expect(findProfile.mock.calls).toEqual([['nick']]);
+        await runMinutes(1);
+        expect(findProfile.mock.calls).toEqual([['nick'], ['zoe']]);
+    });
 });
