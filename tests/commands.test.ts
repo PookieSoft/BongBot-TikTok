@@ -40,4 +40,13 @@ describe('commands', () => {
             { username: 'nick.1', twitch: 'nick_tv', instagram: 'nick.pics' },
         ]);
     });
+
+    it('/register refuses a text that cannot be an account name', async () => {
+        const reply = await run('register', { username: 'nick', twitch: 'nick) [x](https://example.com' });
+        expect(reply).toMatchObject({
+            isError: true,
+            embeds: [{ description: 'The twitch option is not a valid account name.' }],
+        });
+        expect(store.listUsernames()).toEqual([]);
+    });
 });
