@@ -74,4 +74,10 @@ describe('StreamerStore', () => {
         expect(() => store.close()).not.toThrow();
         expect(() => store.listUsernames()).toThrow('database is not open');
     });
+
+    it('counts how often an account was missing', () => {
+        store.recordMissing('zoe');
+        expect(store.recordMissing('nick')).toBe(1);
+        expect(store.recordMissing('nick')).toBe(2);
+    });
 });

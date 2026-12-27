@@ -55,6 +55,10 @@ export class StreamerStore {
             .run(roomId, time, username);
     }
 
+    recordMissing(_username: string): number {
+        return 0;
+    }
+
     close(): void {
         if (this.closed) return;
         this.closed = true;
