@@ -6,6 +6,7 @@ import type { ProfileLookup, TikTokProfile } from './tiktok_profile.js';
 const CHECK_INTERVAL_MS = 2 * 60_000;
 /** A stream that starts this soon after the last one is taken for a dropped connection. */
 const DROPPED_STREAM_MS = 15 * 60_000;
+const LINK_LIST = new Intl.ListFormat('en-GB', { type: 'disjunction' });
 
 /** Checks every streamer all day. Returns a function that stops it. */
 export function watchStreams({ client, store, findProfile }: WatcherOptions): () => void {
@@ -34,8 +35,8 @@ export function watchStreams({ client, store, findProfile }: WatcherOptions): ()
     return () => clearInterval(timer);
 }
 
-async function notify(client: NotifierClient, { username, channelId }: Registration, profile: TikTokProfile) {
-    const channel = await client.channels.fetch(channelId);
+async function notify(client: NotifierClient, registration: Registration, profile: TikTokProfile) {
+    const channel = await client.channels.fetch(registration.channelId);
     if (!channel?.isSendable()) return;
     const embed = new EmbedBuilder()
         .setTitle('🎵 Live Notification')
@@ -43,10 +44,17 @@ async function notify(client: NotifierClient, { username, channelId }: Registrat
         .setThumbnail(profile.avatarUrl ?? null)
         .addFields({
             name: `⏱️ ${profile.displayName} is live!`,
-            value: `Watch on [TikTok](https://www.tiktok.com/@${username}/live) now!`,
+            value: `Watch on ${buildLinks(registration)} now!`,
         })
         .setTimestamp();
     await channel.send({ content: '@everyone', embeds: [embed], allowedMentions: { parse: ['everyone'] } });
+}
+
+function buildLinks({ username, twitch, instagram }: Registration): string {
+    const links = [`[TikTok](https://www.tiktok.com/@${username}/live)`];
+    if (twitch) links.push(`[Twitch](https://www.twitch.tv/${twitch})`);
+    if (instagram) links.push(`[Instagram](https://www.instagram.com/${instagram}/live)`);
+    return LINK_LIST.format(links);
 }
 
 export interface WatcherOptions {
