@@ -29,7 +29,12 @@ describe('readSettings', () => {
     });
 
     it('adds Twitch and Instagram when their switches are set', () => {
-        const env = { TWITCH_STREAM: 'true', TWITCH_USERNAME: 'nick_t', INSTA_STREAM: 'true', INSTA_USERNAME: 'nick_i' };
+        const env = {
+            TWITCH_STREAM: 'true',
+            TWITCH_USERNAME: 'nick_t',
+            INSTA_STREAM: 'true',
+            INSTA_USERNAME: 'nick_i',
+        };
         expect(readSettings({ ...REQUIRED, ...env })?.links.slice(1)).toEqual([
             { name: 'Twitch', url: 'https://www.twitch.tv/nick_t' },
             { name: 'Instagram', url: 'https://www.instagram.com/nick_i/live' },
