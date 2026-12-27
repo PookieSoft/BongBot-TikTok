@@ -4,28 +4,28 @@ const HOUR = /^([01]?\d|2[0-3])$/;
 export function readSettings(env: NodeJS.ProcessEnv = process.env): LiveSettings | undefined {
     const username = env.TIKTOK_USERNAME;
     if (!username) return;
-    const displayName = env.LIVE_DISPLAY_NAME;
-    if (!displayName) throw new Error('LIVE_DISPLAY_NAME is required when TIKTOK_USERNAME is set');
-    const channelIds = (env.TIKTOK_LIVE_CHANNEL_IDS ?? '')
-        .split(',')
-        .map((id) => id.trim())
-        .filter((id) => id);
-    if (!channelIds.length) throw new Error('TIKTOK_LIVE_CHANNEL_IDS is required when TIKTOK_USERNAME is set');
+    const displayName = readRequired(env, 'LIVE_DISPLAY_NAME', 'TIKTOK_USERNAME');
+    const channelIds = readRequired(env, 'TIKTOK_LIVE_CHANNEL_IDS', 'TIKTOK_USERNAME').match(/[^\s,]+/g);
+    if (!channelIds) throw new Error('TIKTOK_LIVE_CHANNEL_IDS has no channel IDs');
     const startHour = readHour('LIVE_START_TIME', env.LIVE_START_TIME || '15');
     const endHour = readHour('LIVE_END_TIME', env.LIVE_END_TIME || '18');
     if (startHour > endHour) throw new Error('LIVE_START_TIME must not be after LIVE_END_TIME');
     const links = [{ name: 'TikTok', url: `https://www.tiktok.com/@${username}/live` }];
-    if (env.TWITCH_STREAM && !env.TWITCH_USERNAME) {
-        throw new Error('TWITCH_USERNAME is required when TWITCH_STREAM is set');
+    if (env.TWITCH_STREAM) {
+        const twitchName = readRequired(env, 'TWITCH_USERNAME', 'TWITCH_STREAM');
+        links.push({ name: 'Twitch', url: `https://www.twitch.tv/${twitchName}` });
     }
-    if (env.INSTA_STREAM && !env.INSTA_USERNAME) {
-        throw new Error('INSTA_USERNAME is required when INSTA_STREAM is set');
-    }
-    if (env.TWITCH_STREAM) links.push({ name: 'Twitch', url: `https://www.twitch.tv/${env.TWITCH_USERNAME}` });
     if (env.INSTA_STREAM) {
-        links.push({ name: 'Instagram', url: `https://www.instagram.com/${env.INSTA_USERNAME}/live` });
+        const instaName = readRequired(env, 'INSTA_USERNAME', 'INSTA_STREAM');
+        links.push({ name: 'Instagram', url: `https://www.instagram.com/${instaName}/live` });
     }
     return { username, displayName, channelIds, startHour, endHour, links };
+}
+
+function readRequired(env: NodeJS.ProcessEnv, name: string, requiredBy: string): string {
+    const value = env[name];
+    if (!value) throw new Error(`${name} is required when ${requiredBy} is set`);
+    return value;
 }
 
 function readHour(name: string, value: string): number {
