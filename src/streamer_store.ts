@@ -67,6 +67,8 @@ export class StreamerStore {
         return row.count;
     }
 
+    clearMissing(_username: string): void {}
+
     close(): void {
         if (this.closed) return;
         this.closed = true;

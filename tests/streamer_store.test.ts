@@ -80,4 +80,10 @@ describe('StreamerStore', () => {
         expect(store.recordMissing('nick')).toBe(1);
         expect(store.recordMissing('nick')).toBe(2);
     });
+
+    it('counts from the start again once an account was found', () => {
+        store.recordMissing('nick');
+        store.clearMissing('nick');
+        expect(store.recordMissing('nick')).toBe(1);
+    });
 });
