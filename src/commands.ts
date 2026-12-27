@@ -14,7 +14,7 @@ const ACCOUNT_NAME = /^[\w.]{1,30}$/;
 const MAX_LISTED = 25;
 
 export function createCommands(store: StreamerStore, findProfile: ProfileLookup): LiveCommand[] {
-    return [
+    const commands = [
         {
             data: new SlashCommandBuilder()
                 .setName('register')
@@ -73,6 +73,7 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
             }),
         },
     ];
+    return commands.map((command) => ({ ...command, fullDesc: command.data.toJSON() as HelpTopic }));
 }
 
 function reportErrors(handle: (interaction: GuildInteraction) => Promise<BaseMessageOptions>) {
@@ -119,6 +120,13 @@ function readAccountName({ options }: GuildInteraction, option: string): string 
 export interface LiveCommand {
     data: SlashCommandOptionsOnlyBuilder;
     execute(interaction: ChatInputCommandInteraction): Promise<BaseMessageOptions>;
+    /** what BongBot's `/help` shows */
+    fullDesc: HelpTopic;
+}
+
+export interface HelpTopic {
+    description: string;
+    options: { name: string; description: string }[];
 }
 
 /** the commands are only offered in servers */
