@@ -1,4 +1,7 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { PermissionsBitField } from 'discord.js';
 import type { ChatInputCommandInteraction, Client } from 'discord.js';
 import { startLiveNotifications } from '../src/live_notifications.js';
@@ -26,13 +29,33 @@ describe('startLiveNotifications', () => {
         findProfile.mockResolvedValue({ roomId: 'room1', displayName: 'Nick' });
     });
 
-    afterEach(() => vi.useRealTimers());
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllEnvs();
+    });
 
     it('announces a streamer who was registered with its command', async () => {
         const commands = startLiveNotifications(client, { databasePath: ':memory:', findProfile, logger });
         await commands.find(({ data }) => data.name === 'register')?.execute(buildInteraction());
         await vi.advanceTimersByTimeAsync(CHECK_INTERVAL_MS + 1_000);
         expect(send).toHaveBeenCalledOnce();
+    });
+
+    it('keeps the streamers and their last stream in TIKTOK_DATABASE_PATH after a restart', async () => {
+        const folder = mkdtempSync(path.join(tmpdir(), 'tiktok-restart-'));
+        vi.stubEnv('TIKTOK_DATABASE_PATH', path.join(folder, 'tiktok.db'));
+        const [register] = startLiveNotifications(client, { findProfile, logger });
+        await register.execute(buildInteraction());
+        await vi.advanceTimersByTimeAsync(CHECK_INTERVAL_MS + 1_000);
+        mockOnShutdown.mock.calls[0][1]();
+        vi.setSystemTime(Date.now() + 60 * 60_000);
+        const streamers = startLiveNotifications(client, { findProfile, logger })[2];
+        await vi.advanceTimersByTimeAsync(CHECK_INTERVAL_MS + 1_000);
+        expect(findProfile).toHaveBeenCalledTimes(3);
+        expect(send).toHaveBeenCalledOnce();
+        await expect(streamers.execute(buildInteraction())).resolves.toHaveProperty('embeds');
+        mockOnShutdown.mock.calls[1][1]();
+        rmSync(folder, { recursive: true });
     });
 
     it('stops checking and closes its database when the bot stops', async () => {
