@@ -1,6 +1,6 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
-import { PermissionFlagsBits, PermissionsBitField } from 'discord.js';
+import { InteractionContextType, PermissionFlagsBits, PermissionsBitField } from 'discord.js';
 import type { APIEmbed, ChatInputCommandInteraction } from 'discord.js';
 import { createCommands } from '../src/commands.js';
 import { StreamerStore } from '../src/streamer_store.js';
@@ -164,6 +164,11 @@ describe('commands', () => {
         const [embed] = (await run('streamers')).embeds as APIEmbed[];
         expect(embed.description!.length).toBeLessThanOrEqual(4_096);
         expect(embed.description).toMatch(/\n…and 25 more$/);
+    });
+
+    it('are only offered in servers', () => {
+        const contexts = createCommands(store, findProfile).map(({ data }) => data.toJSON().contexts);
+        expect(contexts).toEqual(Array(3).fill([InteractionContextType.Guild]));
     });
 });
 
