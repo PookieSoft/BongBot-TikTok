@@ -1,4 +1,4 @@
-import { escapeMarkdown, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { escapeMarkdown, InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { buildError } from '@pookiesoft/bongbot-core';
 import type {
     BaseMessageOptions,
@@ -18,6 +18,7 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
         {
             data: new SlashCommandBuilder()
                 .setName('register')
+                .setContexts(InteractionContextType.Guild)
                 .setDescription('Announce in this channel when a TikTok streamer goes live')
                 .addStringOption(buildUsernameOption)
                 .addStringOption((option) =>
@@ -44,6 +45,7 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
         {
             data: new SlashCommandBuilder()
                 .setName('unregister')
+                .setContexts(InteractionContextType.Guild)
                 .setDescription('Stop announcing a TikTok streamer in this channel')
                 .addStringOption(buildUsernameOption),
             execute: reportErrors(async (interaction) => {
@@ -58,6 +60,7 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
         {
             data: new SlashCommandBuilder()
                 .setName('streamers')
+                .setContexts(InteractionContextType.Guild)
                 .setDescription('List the TikTok streamers announced in this server'),
             execute: reportErrors(async ({ guildId }) => {
                 const lines = store.listByGuild(guildId).map(({ username, channelId }) => {
