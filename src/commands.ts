@@ -1,4 +1,4 @@
-import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { escapeMarkdown, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { buildError } from '@pookiesoft/bongbot-core';
 import type {
     BaseMessageOptions,
@@ -57,7 +57,12 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
             data: new SlashCommandBuilder()
                 .setName('streamers')
                 .setDescription('List the TikTok streamers announced in this server'),
-            execute: reportErrors(async () => ({})),
+            execute: reportErrors(async ({ guildId }) => {
+                const lines = store.listByGuild(guildId).map(({ username, channelId }) => {
+                    return `[@${escapeMarkdown(username)}](https://www.tiktok.com/@${username}) in <#${channelId}>`;
+                });
+                return { embeds: [{ title: 'TikTok streamers', description: lines.join('\n') }] };
+            }),
         },
     ];
 }
