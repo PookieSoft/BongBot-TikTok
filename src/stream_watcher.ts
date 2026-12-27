@@ -1,3 +1,4 @@
+import type { Client } from 'discord.js';
 import type { StreamerStore } from './streamer_store.js';
 import type { ProfileLookup } from './tiktok_profile.js';
 
@@ -18,6 +19,9 @@ export function watchStreams({ store, findProfile }: WatcherOptions): () => void
 }
 
 export interface WatcherOptions {
+    client: NotifierClient;
     store: StreamerStore;
     findProfile: ProfileLookup;
 }
+
+export type NotifierClient = Pick<Client, 'channels'>;

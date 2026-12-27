@@ -1,5 +1,6 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
+import type { Client } from 'discord.js';
 import { watchStreams } from '../src/stream_watcher.js';
 import { StreamerStore } from '../src/streamer_store.js';
 import type { Streamer } from '../src/streamer_store.js';
@@ -7,9 +8,13 @@ import type { Streamer } from '../src/streamer_store.js';
 const MINUTE_MS = 60_000;
 const NICK: Streamer = { username: 'nick', channelId: 'c1', guildId: 'g1', twitch: null, instagram: null };
 const OFFLINE = { displayName: 'Nick' };
+const LIVE = { roomId: 'room1', displayName: 'Nick' };
 
 describe('watchStreams', () => {
     const findProfile = vi.fn();
+    const send = vi.fn();
+    const fetchChannel = vi.fn();
+    const client = { user: null, channels: { fetch: fetchChannel } } as unknown as Client;
     let store: StreamerStore;
     let stop: () => void;
 
@@ -17,9 +22,10 @@ describe('watchStreams', () => {
         vi.resetAllMocks();
         vi.useFakeTimers({ now: new Date(2026, 0, 1, 3) });
         findProfile.mockResolvedValue(OFFLINE);
+        fetchChannel.mockResolvedValue({ send });
         store = new StreamerStore(openSqliteDatabase(':memory:'));
         store.register(NICK);
-        stop = watchStreams({ store, findProfile });
+        stop = watchStreams({ client, store, findProfile });
         // a check starts just after its timer fires
         await vi.advanceTimersByTimeAsync(1_000);
     });
@@ -52,5 +58,16 @@ describe('watchStreams', () => {
         expect(findProfile.mock.calls).toEqual([['nick']]);
         await runMinutes(1);
         expect(findProfile.mock.calls).toEqual([['nick'], ['zoe']]);
+    });
+
+    it('mentions everyone in every channel of a live streamer', async () => {
+        store.register({ ...NICK, channelId: 'c2' });
+        findProfile.mockResolvedValue(LIVE);
+        await runMinutes(2);
+        expect(fetchChannel.mock.calls).toEqual([['c1'], ['c2']]);
+        expect(send).toHaveBeenCalledTimes(2);
+        expect(send).toHaveBeenCalledWith(
+            expect.objectContaining({ content: '@everyone', allowedMentions: { parse: ['everyone'] } })
+        );
     });
 });
