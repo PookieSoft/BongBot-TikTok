@@ -87,28 +87,25 @@ async function send(client: NotifierClient, channelId: string, message: MessageC
 }
 
 async function notify(client: NotifierClient, registration: Registration, profile: TikTokProfile) {
+    const { channelId, username, twitch, instagram } = registration;
+    const links = [`[TikTok](https://www.tiktok.com/@${username}/live)`];
+    if (twitch) links.push(`[Twitch](https://www.twitch.tv/${twitch})`);
+    if (instagram) links.push(`[Instagram](https://www.instagram.com/${instagram}/live)`);
     const embed = new EmbedBuilder()
         .setTitle('🎵 Live Notification')
         .setColor(Colors.Purple)
         .setThumbnail(profile.avatarUrl ?? null)
         .addFields({
             name: `⏱️ ${profile.displayName} is live!`,
-            value: `Watch on ${buildLinks(registration)} now!`,
+            value: `Watch on ${LINK_LIST.format(links)} now!`,
         })
         .setFooter({ text: `BongBot • ${client.version ?? 'dev build'}`, iconURL: client.user?.displayAvatarURL() })
         .setTimestamp();
-    await send(client, registration.channelId, {
+    await send(client, channelId, {
         content: '@everyone',
         embeds: [embed],
         allowedMentions: { parse: ['everyone'] },
     });
-}
-
-function buildLinks({ username, twitch, instagram }: Registration): string {
-    const links = [`[TikTok](https://www.tiktok.com/@${username}/live)`];
-    if (twitch) links.push(`[Twitch](https://www.twitch.tv/${twitch})`);
-    if (instagram) links.push(`[Instagram](https://www.instagram.com/${instagram}/live)`);
-    return LINK_LIST.format(links);
 }
 
 interface WatcherOptions {
