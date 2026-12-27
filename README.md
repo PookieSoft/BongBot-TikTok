@@ -21,7 +21,7 @@ Tells Discord channels when a TikTok streamer goes live. It is a microservice in
 
 ## Run with Docker
 
-You need [Docker](https://www.docker.com/get-started) and a Discord bot token from the [Discord Developer Portal](https://discord.com/developers/applications). Turn on the Message Content intent there, and invite the bot with the `bot` and `applications.commands` scopes. In each channel, the bot needs the View Channel, Send Messages, Embed Links and Mention Everyone permissions.
+You need [Docker](https://www.docker.com/get-started) and a Discord bot token from the [Discord Developer Portal](https://discord.com/developers/applications). Turn on the Message Content intent there, and invite the bot with the `bot` and `applications.commands` scopes. In each channel, the bot needs the View Channel, Send Messages, Embed Links and Mention Everyone permissions. In a thread, it needs Send Messages in Threads instead of Send Messages.
 
 The build needs `NODE_AUTH_TOKEN`, a GitHub token with the `read:packages` scope.
 
@@ -49,7 +49,7 @@ npm run build-dev
 
 1. Start the bot.
 2. In a test channel, run `/register` with the username of someone who is live now.
-3. The message arrives within about 2 minutes.
+3. The message arrives within about 2 minutes, or 4 if several streamers are registered.
 
 To get the message again, run `/unregister` and then `/register`.
 

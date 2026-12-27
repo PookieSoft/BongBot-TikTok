@@ -11,7 +11,7 @@ import type { StreamerStore } from './streamer_store.js';
 import type { ProfileLookup } from './tiktok_profile.js';
 
 const ACCOUNT_NAME = /^[\w.]{1,30}$/;
-/** as many of the longest names as fit in an embed */
+/** few enough to fit in an embed, even with the longest names */
 const MAX_LISTED = 25;
 
 export function createCommands(store: StreamerStore, findProfile: ProfileLookup): LiveCommand[] {

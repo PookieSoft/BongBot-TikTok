@@ -95,6 +95,6 @@ npm run format:check
 ### Testing Setup
 
 - Import test APIs from `vitest`; globals are not enabled.
-- Pass fakes in through `startLiveNotifications`'s options and `createProfileLookup`'s caller. No test may reach TikTok or Discord.
+- Pass fakes in through the parameters of `startLiveNotifications`, `watchStreams`, `createCommands` and `createProfileLookup`. No test may reach TikTok or Discord.
 - Use `vi.useFakeTimers()` for time-dependent tests.
 - `npm test` writes `coverage/` and `test-results/junit.xml`, which the shared CI reads. Keep those reporters when changing the config.

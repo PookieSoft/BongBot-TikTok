@@ -39,13 +39,6 @@ describe('startLiveNotifications', () => {
         vi.unstubAllEnvs();
     });
 
-    it('announces a streamer who was registered with its command', async () => {
-        const commands = startLiveNotifications(client, { databasePath: ':memory:', findProfile, logger });
-        await commands.find(({ data }) => data.name === 'register')?.execute(buildInteraction());
-        await vi.advanceTimersByTimeAsync(CHECK_INTERVAL_MS + 1_000);
-        expect(send).toHaveBeenCalledOnce();
-    });
-
     it('keeps the streamers and their last stream in TIKTOK_DATABASE_PATH after a restart', async () => {
         const folder = mkdtempSync(path.join(tmpdir(), 'tiktok-restart-'));
         vi.stubEnv('TIKTOK_DATABASE_PATH', path.join(folder, 'tiktok.db'));

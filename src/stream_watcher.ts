@@ -40,8 +40,9 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
             try {
                 await notify(client, registration, profile);
             } catch (error) {
-                const { channelId } = registration;
-                logger.error(new Error(`Could not announce @${username} in channel ${channelId}: ${error}`));
+                logger.error(
+                    new Error(`Could not announce @${username} in channel ${registration.channelId}: ${error}`)
+                );
             }
         }
     }
@@ -78,7 +79,7 @@ function buildLinks({ username, twitch, instagram }: Registration): string {
     return LINK_LIST.format(links);
 }
 
-export interface WatcherOptions {
+interface WatcherOptions {
     client: NotifierClient;
     store: StreamerStore;
     findProfile: ProfileLookup;

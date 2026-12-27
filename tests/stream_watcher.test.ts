@@ -145,10 +145,11 @@ describe('watchStreams', () => {
     });
 
     it('logs a failed lookup, and still announces the others', async () => {
-        store.register({ ...NICK, username: 'zoe' });
+        store.register({ ...NICK, username: 'zoe', channelId: 'c2' });
         findProfile.mockRejectedValueOnce(new Error('TikTok is down')).mockResolvedValue(LIVE);
         await runMinutes(3);
         expect(logger.debug).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/@nick.*TikTok is down/));
+        expect(fetchChannel.mock.calls).toEqual([['c2']]);
         expect(send).toHaveBeenCalledOnce();
     });
 
