@@ -24,8 +24,8 @@ describe('readSettings', () => {
     });
 
     it('reads the hours', () => {
-        const settings = readSettings({ ...REQUIRED, LIVE_START_TIME: '0', LIVE_END_TIME: '23' });
-        expect(settings).toMatchObject({ startHour: 0, endHour: 23 });
+        const settings = readSettings({ ...REQUIRED, LIVE_START_TIME: '09', LIVE_END_TIME: '23' });
+        expect(settings).toMatchObject({ startHour: 9, endHour: 23 });
     });
 
     it('adds Twitch and Instagram when their switches are set', () => {
