@@ -218,4 +218,17 @@ describe('watchStreams', () => {
         await runMinutes(23 * 60);
         expect(store.listUsernames()).toEqual(['nick']);
     });
+
+    it('tells every channel about a missing account, without mentioning anyone', async () => {
+        store.register({ ...NICK, username: 'a_b', channelId: 'c2' });
+        store.unregister('nick', 'c1');
+        findProfile.mockResolvedValue(undefined);
+        await runMinutes(48 * 60);
+        expect(fetchChannel.mock.calls).toEqual([['c2']]);
+        expect(send).toHaveBeenCalledExactlyOnceWith({
+            content:
+                'I can no longer find @a\\_b on TikTok, so I stopped checking. If they changed their name, use `/register` with the new one.',
+            allowedMentions: { parse: [] },
+        });
+    });
 });
