@@ -33,6 +33,7 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
             logger.debug(`Could not check whether @${username} is live: ${error}`);
             return;
         }
+        if (stopped) return;
         if (!profile) {
             if (store.recordMissing(username) >= MISSING_CHECKS) await removeMissing(username);
             return;
