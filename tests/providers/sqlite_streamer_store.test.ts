@@ -1,16 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
 import { StreamerStore } from '../../src/providers/sqlite_streamer_store.js';
+import { NICK as STREAMER } from '../utils/command_test_utils.js';
 
-const NICK = {
-    username: 'nick',
-    channelId: 'c1',
-    guildId: 'g1',
-    twitch: null,
-    instagram: null,
-    roomId: null,
-    lastLiveAt: 0,
-};
+const NICK = { ...STREAMER, roomId: null, lastLiveAt: 0 };
 
 describe('StreamerStore', () => {
     let store: StreamerStore;
