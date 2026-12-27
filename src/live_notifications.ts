@@ -7,6 +7,7 @@ import type {
     BaseMessageOptions,
     ChatInputCommandInteraction,
     Client,
+    MessageFlags,
     SlashCommandOptionsOnlyBuilder,
 } from 'discord.js';
 import type { ProfileLookup } from './tiktok_profile.js';
@@ -42,6 +43,8 @@ export interface LiveNotificationsOptions {
 export interface LiveCommand {
     data: SlashCommandOptionsOnlyBuilder;
     execute(interaction: ChatInputCommandInteraction): Promise<BaseMessageOptions>;
+    /** makes bongbot-core answer privately */
+    msgFlag?: MessageFlags.Ephemeral;
     /** what BongBot's `/help` shows */
     fullDesc: { description: string; options: { name: string; description: string }[] };
 }
