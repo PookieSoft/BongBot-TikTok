@@ -1,8 +1,11 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
+import { PermissionFlagsBits, PermissionsBitField } from 'discord.js';
 import type { ChatInputCommandInteraction } from 'discord.js';
 import { createCommands } from '../src/commands.js';
 import { StreamerStore } from '../src/streamer_store.js';
+
+const { MentionEveryone } = PermissionFlagsBits;
 
 describe('commands', () => {
     const findProfile = vi.fn();
@@ -16,11 +19,12 @@ describe('commands', () => {
 
     afterEach(() => store.close());
 
-    function run(name: string, options: Record<string, string> = {}) {
+    function run(name: string, options: Record<string, string> = {}, { member = [MentionEveryone] }: Setting = {}) {
         const interaction = {
             commandName: name,
             channelId: 'c1',
             guildId: 'g1',
+            memberPermissions: new PermissionsBitField(member),
             options: { getString: (option: string) => options[option] ?? null },
         } as unknown as ChatInputCommandInteraction;
         const command = createCommands(store, findProfile).find(({ data }) => data.name === name);
@@ -70,4 +74,17 @@ describe('commands', () => {
             allowedMentions: { parse: [] },
         });
     });
+
+    it('/register refuses a member who may not mention everyone', async () => {
+        const reply = await run('register', { username: 'nick' }, { member: [] });
+        expect(reply).toMatchObject({
+            isError: true,
+            embeds: [{ description: 'You need permission to mention @everyone in this channel.' }],
+        });
+        expect(store.listUsernames()).toEqual([]);
+    });
 });
+
+interface Setting {
+    member?: bigint[];
+}
