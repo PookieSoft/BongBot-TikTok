@@ -45,6 +45,7 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
                 .setDescription('Stop announcing a TikTok streamer in this channel')
                 .addStringOption(buildUsernameOption),
             execute: reportErrors(async (interaction) => {
+                checkMember(interaction);
                 const username = readAccountName(interaction, 'username')!;
                 if (!store.unregister(username, interaction.channelId)) {
                     throw new Error(`@${username} is not registered in this channel.`);
