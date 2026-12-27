@@ -182,4 +182,15 @@ describe('watchStreams', () => {
             expect.objectContaining({ message: expect.stringContaining('database is not open') })
         );
     });
+
+    it('logs a storage failure during a lookup', async () => {
+        findProfile.mockImplementation(async () => {
+            store.close();
+            return LIVE;
+        });
+        await runMinutes(2);
+        expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ message: expect.stringContaining('database is not open') })
+        );
+    });
 });
