@@ -33,4 +33,11 @@ describe('commands', () => {
         await run('register', { username: 'nick', twitch: 'nick_tv', instagram: 'nick.pics' });
         expect(store.listByGuild('g1')).toMatchObject([{ twitch: 'nick_tv', instagram: 'nick.pics' }]);
     });
+
+    it('/register tidies the names', async () => {
+        await run('register', { username: ' @Nick.1 ', twitch: '@Nick_TV', instagram: ' Nick.pics' });
+        expect(store.listByGuild('g1')).toMatchObject([
+            { username: 'nick.1', twitch: 'nick_tv', instagram: 'nick.pics' },
+        ]);
+    });
 });
