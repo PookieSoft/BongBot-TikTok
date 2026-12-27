@@ -14,6 +14,7 @@ describe('watchStreams', () => {
     const findProfile = vi.fn();
     const send = vi.fn();
     const fetchChannel = vi.fn();
+    const logger = { debug: vi.fn(), error: vi.fn() };
     const client = {
         version: 'v1.0.0',
         user: { displayAvatarURL: () => 'https://example.com/bot.jpg' },
@@ -29,7 +30,7 @@ describe('watchStreams', () => {
         fetchChannel.mockResolvedValue({ isSendable: () => true, send });
         store = new StreamerStore(openSqliteDatabase(':memory:'));
         store.register(NICK);
-        stop = watchStreams({ client, store, findProfile });
+        stop = watchStreams({ client, store, findProfile, logger });
         // a check starts just after its timer fires
         await vi.advanceTimersByTimeAsync(1_000);
     });
@@ -137,9 +138,17 @@ describe('watchStreams', () => {
 
     it('signs the message of a plain client as a dev build', async () => {
         stop();
-        stop = watchStreams({ client: { user: null, channels: client.channels }, store, findProfile });
+        stop = watchStreams({ client: { user: null, channels: client.channels }, store, findProfile, logger });
         findProfile.mockResolvedValue(LIVE);
         await runMinutes(3);
         expect(getEmbed().footer).toEqual({ text: 'BongBot • dev build' });
+    });
+
+    it('logs a failed lookup, and still announces the others', async () => {
+        store.register({ ...NICK, username: 'zoe' });
+        findProfile.mockRejectedValueOnce(new Error('TikTok is down')).mockResolvedValue(LIVE);
+        await runMinutes(3);
+        expect(logger.debug).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/@nick.*TikTok is down/));
+        expect(send).toHaveBeenCalledOnce();
     });
 });

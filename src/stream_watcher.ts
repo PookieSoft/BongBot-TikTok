@@ -62,7 +62,13 @@ export interface WatcherOptions {
     client: NotifierClient;
     store: StreamerStore;
     findProfile: ProfileLookup;
+    logger: NotifierLogger;
 }
 
 /** Any discord.js client will do. BongBot's also has a version, for the footer. */
 export type NotifierClient = Pick<Client, 'user' | 'channels'> & { version?: string };
+
+export interface NotifierLogger {
+    debug(message: string): void;
+    error(error: Error): void;
+}
