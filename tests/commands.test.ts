@@ -121,6 +121,14 @@ describe('commands', () => {
         expect(reply).toEqual({ content: 'I will no longer announce @nick here.', allowedMentions: { parse: [] } });
         expect(store.listByGuild('g1')).toMatchObject([{ channelId: 'c2' }]);
     });
+
+    it('/unregister says so if the streamer is not registered here', async () => {
+        const reply = await run('unregister', { username: 'nick' });
+        expect(reply).toMatchObject({
+            isError: true,
+            embeds: [{ description: '@nick is not registered in this channel.' }],
+        });
+    });
 });
 
 interface Setting {
