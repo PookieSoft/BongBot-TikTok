@@ -5,7 +5,7 @@ import type { ChatInputCommandInteraction } from 'discord.js';
 import { createCommands } from '../src/commands.js';
 import { StreamerStore } from '../src/streamer_store.js';
 
-const { ViewChannel, SendMessages, EmbedLinks, MentionEveryone } = PermissionFlagsBits;
+const { ViewChannel, SendMessages, SendMessagesInThreads, EmbedLinks, MentionEveryone } = PermissionFlagsBits;
 const BOT_PERMISSIONS = [ViewChannel, SendMessages, EmbedLinks, MentionEveryone];
 
 describe('commands', () => {
@@ -23,12 +23,13 @@ describe('commands', () => {
     function run(
         name: string,
         options: Record<string, string> = {},
-        { member = [MentionEveryone], bot = BOT_PERMISSIONS }: Setting = {}
+        { member = [MentionEveryone], bot = BOT_PERMISSIONS, isThread = false }: Setting = {}
     ) {
         const interaction = {
             commandName: name,
             channelId: 'c1',
             guildId: 'g1',
+            channel: { isThread: () => isThread },
             memberPermissions: new PermissionsBitField(member),
             appPermissions: new PermissionsBitField(bot),
             options: { getString: (option: string) => options[option] ?? null },
@@ -104,9 +105,16 @@ describe('commands', () => {
         });
         expect(store.listUsernames()).toEqual([]);
     });
+
+    it('/register needs another permission to send messages in a thread', async () => {
+        const bot = [ViewChannel, SendMessagesInThreads, EmbedLinks, MentionEveryone];
+        await run('register', { username: 'nick' }, { bot, isThread: true });
+        expect(store.listUsernames()).toEqual(['nick']);
+    });
 });
 
 interface Setting {
     member?: bigint[];
     bot?: bigint[];
+    isThread?: boolean;
 }
