@@ -10,6 +10,7 @@ Tells Discord channels when a TikTok streamer goes live. It is a microservice in
 - It checks each streamer's TikTok page every 2 minutes, all day.
 - Each new stream gets one message. **The message mentions `@everyone`.**
 - A stream that drops and returns within 15 minutes is not announced again.
+- If an account does not exist for a whole day, for example after a rename, the bot says so in the channel and stops checking it. Register the new name with `/register`.
 
 ## Commands
 
@@ -57,7 +58,7 @@ If nothing arrives, check the logs. Failed lookups are logged at the `debug` lev
 
 ## Move from 0.1
 
-Version 0.2 no longer reads `TIKTOK_USERNAME`, `TIKTOK_LIVE_CHANNEL_IDS` or the `LIVE_*`, `TWITCH_*` and `INSTA_*` variables. Run `/register` once in each channel instead. The name in the message now comes from the TikTok profile.
+Version 1.0 no longer reads `TIKTOK_USERNAME`, `TIKTOK_LIVE_CHANNEL_IDS` or the `LIVE_*`, `TWITCH_*` and `INSTA_*` variables. Run `/register` once in each channel instead. The name in the message now comes from the TikTok profile.
 
 ## Use in Your Own Bot
 
