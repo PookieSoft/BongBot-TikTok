@@ -208,9 +208,9 @@ describe('commands', () => {
         expect(store.recordMissing('nick')).toBe(1);
     });
 
-    it('/register only answers the member who used it', () => {
-        const [register] = createCommands(store, findProfile);
-        expect(register.msgFlag).toBe(MessageFlags.Ephemeral);
+    it.each(['register', 'unregister'])('/%s only answers the member who used it', (name) => {
+        const command = createCommands(store, findProfile).find(({ data }) => data.name === name);
+        expect(command?.msgFlag).toBe(MessageFlags.Ephemeral);
     });
 });
 
