@@ -40,6 +40,10 @@ describe('watchStreams', () => {
         await vi.advanceTimersByTimeAsync(minutes * MINUTE_MS);
     }
 
+    function getEmbed() {
+        return send.mock.calls[0][0].embeds?.[0].toJSON();
+    }
+
     it('checks a streamer every 2 minutes, at any hour', async () => {
         await runMinutes(24 * 60);
         expect(findProfile).toHaveBeenCalledTimes(720);
@@ -100,5 +104,15 @@ describe('watchStreams', () => {
         findProfile.mockResolvedValue({ ...LIVE, roomId: 'room2' });
         await runMinutes(2);
         expect(send).toHaveBeenCalledTimes(2);
+    });
+
+    it('shows who is live', async () => {
+        findProfile.mockResolvedValue({ ...LIVE, avatarUrl: 'https://example.com/avatar.jpg' });
+        await runMinutes(2);
+        expect(getEmbed()).toMatchObject({
+            title: '🎵 Live Notification',
+            fields: [{ name: '⏱️ Nick is live!', value: 'Watch on [TikTok](https://www.tiktok.com/@nick/live) now!' }],
+            thumbnail: { url: 'https://example.com/avatar.jpg' },
+        });
     });
 });
