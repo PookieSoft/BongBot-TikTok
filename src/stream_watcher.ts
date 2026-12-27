@@ -58,10 +58,16 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
     async function removeMissing(username: string) {
         for (const { channelId } of store.listByUsername(username)) {
             store.unregister(username, channelId);
-            await send(client, channelId, {
-                content: `I can no longer find @${escapeMarkdown(username)} on TikTok, so I stopped checking. If they changed their name, use \`/register\` with the new one.`,
-                allowedMentions: { parse: [] },
-            });
+            try {
+                await send(client, channelId, {
+                    content: `I can no longer find @${escapeMarkdown(username)} on TikTok, so I stopped checking. If they changed their name, use \`/register\` with the new one.`,
+                    allowedMentions: { parse: [] },
+                });
+            } catch (error) {
+                logger.error(
+                    new Error(`Could not tell that @${username} is missing in channel ${channelId}: ${error}`)
+                );
+            }
         }
     }
 
