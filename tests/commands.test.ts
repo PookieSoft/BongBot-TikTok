@@ -3,7 +3,8 @@ import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
 import { InteractionContextType, MessageFlags, PermissionFlagsBits, PermissionsBitField } from 'discord.js';
 import type { APIEmbed, ChatInputCommandInteraction } from 'discord.js';
 import { createCommands } from '../src/commands.js';
-import { StreamerStore } from '../src/streamer_store.js';
+import { SqliteStreamerStore } from '../src/providers/sqlite_streamer_store.js';
+import type { StreamerStore } from '../src/providers/types.js';
 
 const { ViewChannel, SendMessages, SendMessagesInThreads, EmbedLinks, MentionEveryone } = PermissionFlagsBits;
 const BOT_PERMISSIONS = [ViewChannel, SendMessages, EmbedLinks, MentionEveryone];
@@ -17,7 +18,7 @@ describe('commands', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         findProfile.mockResolvedValue({ displayName: 'Nick Name' });
-        store = new StreamerStore(openSqliteDatabase(':memory:'));
+        store = new SqliteStreamerStore(openSqliteDatabase(':memory:'));
     });
 
     afterEach(() => store.close());

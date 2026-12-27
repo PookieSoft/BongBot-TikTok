@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { PermissionsBitField } from 'discord.js';
 import type { ChatInputCommandInteraction, Client } from 'discord.js';
-import { StreamerStore } from '../src/streamer_store.js';
+import { SqliteStreamerStore } from '../src/providers/sqlite_streamer_store.js';
 import { startLiveNotifications } from '../src/live_notifications.js';
 
 const { mockOnShutdown, mockOpenDatabase } = vi.hoisted(() => ({ mockOnShutdown: vi.fn(), mockOpenDatabase: vi.fn() }));
@@ -69,7 +69,7 @@ describe('startLiveNotifications', () => {
         const database = openSqliteDatabase(':memory:');
         mockOpenDatabase.mockReturnValue(database);
         startLiveNotifications(client);
-        new StreamerStore(database).register({
+        new SqliteStreamerStore(database).register({
             username: 'nick',
             channelId: 'c1',
             guildId: 'g1',

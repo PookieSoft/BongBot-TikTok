@@ -1,7 +1,7 @@
 import type { SqliteDatabase } from '@pookiesoft/bongbot-core';
+import type { Registration, Streamer, StreamerStore } from './types.js';
 
-/** Remembers which streamer is announced in which channel, and their last stream. */
-export class StreamerStore {
+export class SqliteStreamerStore implements StreamerStore {
     private closed = false;
 
     constructor(private readonly database: SqliteDatabase) {
@@ -29,7 +29,6 @@ export class StreamerStore {
             .run(username, channelId, guildId, twitch, instagram);
     }
 
-    /** Returns whether the streamer was registered there. */
     unregister(username: string, channelId: string): boolean {
         const deleted = this.database
             .prepare('DELETE FROM registrations WHERE username = ? AND channelId = ? RETURNING username')
@@ -56,7 +55,6 @@ export class StreamerStore {
             .run(roomId, time, username);
     }
 
-    /** Returns how often the account was missing in a row. */
     recordMissing(username: string): number {
         const row = this.database
             .prepare(
@@ -80,20 +78,4 @@ export class StreamerStore {
     private list(column: 'guildId' | 'username', value: string): Registration[] {
         return this.database.prepare(`SELECT * FROM registrations WHERE ${column} = ?`).all(value) as Registration[];
     }
-}
-
-export interface Streamer {
-    /** the TikTok account to watch, without the @ */
-    username: string;
-    channelId: string;
-    guildId: string;
-    twitch: string | null;
-    instagram: string | null;
-}
-
-export interface Registration extends Streamer {
-    /** the last stream that was seen */
-    roomId: string | null;
-    /** when they were last seen live, in milliseconds; 0 if never */
-    lastLiveAt: number;
 }

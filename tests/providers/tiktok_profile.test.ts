@@ -1,5 +1,5 @@
 import { vi, describe, it, expect } from 'vitest';
-import { createProfileLookup } from '../src/tiktok_profile.js';
+import { createProfileLookup } from '../../src/providers/tiktok_profile.js';
 
 const USER = {
     roomId: '7607',

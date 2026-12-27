@@ -1,8 +1,7 @@
 import { Colors, EmbedBuilder, escapeMarkdown } from 'discord.js';
 import type { MessageCreateOptions } from 'discord.js';
-import type { NotifierClient, NotifierLogger } from './live_notifications.js';
-import type { Registration, StreamerStore } from './streamer_store.js';
-import type { ProfileLookup, TikTokProfile } from './tiktok_profile.js';
+import type { NotifierClient, NotifierLogger } from '../live_notifications.js';
+import type { ProfileLookup, Registration, StreamerStore, TikTokProfile } from '../providers/types.js';
 
 const CHECK_INTERVAL_MS = 2 * 60_000;
 /** A stream that starts this soon after the last one is taken for a dropped connection. */

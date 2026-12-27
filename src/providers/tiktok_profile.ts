@@ -1,3 +1,5 @@
+import type { ProfileLookup } from './types.js';
+
 const PROFILE_DATA = /<script[^>]*id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)<\/script>/s;
 /** TikTok leaves the profile data out for clients that do not look like a browser */
 const HEADERS = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' };
@@ -23,16 +25,6 @@ export function createProfileLookup(caller: PageCaller): ProfileLookup {
             avatarUrl: avatarLarger ?? avatarMedium,
         };
     };
-}
-
-/** Gives nothing if the account does not exist, and throws if TikTok cannot tell. */
-export type ProfileLookup = (username: string) => Promise<TikTokProfile | undefined>;
-
-export interface TikTokProfile {
-    /** the stream's ID; missing while the user is offline */
-    roomId?: string;
-    displayName: string;
-    avatarUrl?: string;
 }
 
 /** The part of bongbot-core's `Caller` this needs. */

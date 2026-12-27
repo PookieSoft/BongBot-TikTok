@@ -13,8 +13,7 @@ import type {
     SlashCommandStringOption,
 } from 'discord.js';
 import type { LiveCommand } from './live_notifications.js';
-import type { StreamerStore } from './streamer_store.js';
-import type { ProfileLookup } from './tiktok_profile.js';
+import type { ProfileLookup, StreamerStore } from './providers/types.js';
 
 const ACCOUNT_NAME = /^[\w.]{1,30}$/;
 /** few enough to fit in an embed, even with the longest names */

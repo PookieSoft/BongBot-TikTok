@@ -1,8 +1,8 @@
 import { Caller, LOGGER, onShutdown, openSqliteDatabase } from '@pookiesoft/bongbot-core';
 import { createCommands } from './commands.js';
-import { watchStreams } from './stream_watcher.js';
-import { StreamerStore } from './streamer_store.js';
-import { createProfileLookup } from './tiktok_profile.js';
+import { SqliteStreamerStore } from './providers/sqlite_streamer_store.js';
+import { createProfileLookup } from './providers/tiktok_profile.js';
+import { watchStreams } from './services/stream_watcher.js';
 import type {
     BaseMessageOptions,
     ChatInputCommandInteraction,
@@ -10,7 +10,7 @@ import type {
     MessageFlags,
     SlashCommandOptionsOnlyBuilder,
 } from 'discord.js';
-import type { ProfileLookup } from './tiktok_profile.js';
+import type { ProfileLookup } from './providers/types.js';
 
 /** Starts checking the registered streamers. Returns the commands that manage them, for the bot to register. */
 export function startLiveNotifications(
@@ -21,7 +21,7 @@ export function startLiveNotifications(
         logger = LOGGER.default,
     }: LiveNotificationsOptions = {}
 ): LiveCommand[] {
-    const store = new StreamerStore(openSqliteDatabase(databasePath));
+    const store = new SqliteStreamerStore(openSqliteDatabase(databasePath));
     const stop = watchStreams({ client, store, findProfile, logger });
     onShutdown('the live notifications', () => {
         stop();
