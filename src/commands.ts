@@ -49,10 +49,10 @@ function checkMember({ memberPermissions }: GuildInteraction) {
     throw new Error('You need permission to mention @everyone in this channel.');
 }
 
-function checkBot({ appPermissions }: GuildInteraction) {
+function checkBot({ appPermissions, channel }: GuildInteraction) {
     const missing = appPermissions.missing([
         PermissionFlagsBits.ViewChannel,
-        PermissionFlagsBits.SendMessages,
+        channel?.isThread() ? PermissionFlagsBits.SendMessagesInThreads : PermissionFlagsBits.SendMessages,
         PermissionFlagsBits.EmbedLinks,
         PermissionFlagsBits.MentionEveryone,
     ]);
