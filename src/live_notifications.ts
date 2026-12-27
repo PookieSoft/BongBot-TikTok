@@ -1,4 +1,4 @@
-import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
+import { onShutdown, openSqliteDatabase } from '@pookiesoft/bongbot-core';
 import { createCommands } from './commands.js';
 import { watchStreams } from './stream_watcher.js';
 import { StreamerStore } from './streamer_store.js';
@@ -12,7 +12,11 @@ export function startLiveNotifications(
     { databasePath, findProfile, logger }: LiveNotificationsOptions
 ): LiveCommand[] {
     const store = new StreamerStore(openSqliteDatabase(databasePath));
-    watchStreams({ client, store, findProfile, logger });
+    const stop = watchStreams({ client, store, findProfile, logger });
+    onShutdown('the live notifications', () => {
+        stop();
+        store.close();
+    });
     return createCommands(store, findProfile);
 }
 
