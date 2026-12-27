@@ -7,6 +7,7 @@ export class StreamerStore {
             CREATE TABLE IF NOT EXISTS registrations (
                 username TEXT NOT NULL,
                 channelId TEXT NOT NULL,
+                guildId TEXT NOT NULL,
                 twitch TEXT,
                 instagram TEXT,
                 PRIMARY KEY (username, channelId)
@@ -14,13 +15,13 @@ export class StreamerStore {
         `);
     }
 
-    register({ username, channelId, twitch, instagram }: Streamer): void {
+    register({ username, channelId, guildId, twitch, instagram }: Streamer): void {
         this.database
             .prepare(
-                `INSERT INTO registrations (username, channelId, twitch, instagram) VALUES (?, ?, ?, ?)
+                `INSERT INTO registrations (username, channelId, guildId, twitch, instagram) VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT DO UPDATE SET twitch = excluded.twitch, instagram = excluded.instagram`
             )
-            .run(username, channelId, twitch, instagram);
+            .run(username, channelId, guildId, twitch, instagram);
     }
 
     /** Returns whether the streamer was registered there. */
@@ -36,8 +37,8 @@ export class StreamerStore {
         return (rows as Streamer[]).map(({ username }) => username);
     }
 
-    listByGuild(_guildId: string): Streamer[] {
-        return [];
+    listByGuild(guildId: string): Streamer[] {
+        return this.database.prepare('SELECT * FROM registrations WHERE guildId = ?').all(guildId) as Streamer[];
     }
 
     listByUsername(username: string): Streamer[] {
@@ -49,6 +50,7 @@ export interface Streamer {
     /** the TikTok account to watch, without the @ */
     username: string;
     channelId: string;
+    guildId: string;
     twitch: string | null;
     instagram: string | null;
 }
