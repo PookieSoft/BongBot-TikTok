@@ -14,7 +14,6 @@ export function createProfileLookup(caller: PageCaller): ProfileLookup {
         const { roomId, nickname, avatarLarger, avatarMedium } = user;
         const isLive = Boolean(roomId) && roomId !== '0';
         return {
-            isLive,
             roomId: isLive ? roomId : undefined,
             displayName: nickname,
             avatarUrl: avatarLarger ?? avatarMedium,
@@ -25,7 +24,6 @@ export function createProfileLookup(caller: PageCaller): ProfileLookup {
 export type ProfileLookup = (username: string) => Promise<TikTokProfile>;
 
 export interface TikTokProfile {
-    isLive: boolean;
     /** the stream's ID; missing while the user is offline */
     roomId?: string;
     displayName: string;

@@ -22,16 +22,16 @@ describe('createProfileLookup', () => {
     });
 
     it.each([
-        ['live, with the large picture', USER, { isLive: true, roomId: '7607', avatarUrl: USER.avatarLarger }],
+        ['live, with the large picture', USER, { roomId: '7607', avatarUrl: USER.avatarLarger }],
         [
             'live, with the medium picture',
             { ...USER, avatarLarger: undefined },
-            { isLive: true, roomId: '7607', avatarUrl: USER.avatarMedium },
+            { roomId: '7607', avatarUrl: USER.avatarMedium },
         ],
-        ['live, without a picture', { roomId: '7607' }, { isLive: true, roomId: '7607', avatarUrl: undefined }],
-        ['offline, with an empty room', { roomId: '' }, { isLive: false, avatarUrl: undefined }],
-        ['offline, with room 0', { roomId: '0' }, { isLive: false, avatarUrl: undefined }],
-        ['offline, without a room', {}, { isLive: false, avatarUrl: undefined }],
+        ['live, without a picture', { roomId: '7607' }, { roomId: '7607', avatarUrl: undefined }],
+        ['offline, with an empty room', { roomId: '' }, { avatarUrl: undefined }],
+        ['offline, with room 0', { roomId: '0' }, { avatarUrl: undefined }],
+        ['offline, without a room', {}, { avatarUrl: undefined }],
     ])('reads a user who is %s', async (_description, user, profile) => {
         await expect(lookUp(toPage(user))).resolves.toEqual(profile);
     });

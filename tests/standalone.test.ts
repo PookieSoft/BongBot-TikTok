@@ -8,7 +8,6 @@ const mockStartLiveNotifications = vi.fn(() => COMMANDS);
 
 vi.doMock('@pookiesoft/bongbot-core', () => ({ basicStart: mockBasicStart, commandBuilder: mockCommandBuilder }));
 vi.doMock('../src/live_notifications.js', () => ({ startLiveNotifications: mockStartLiveNotifications }));
-vi.doMock('../src/live_notifier.js', () => ({ startLiveNotifier: vi.fn() }));
 
 describe('standalone (TikTok bot entry point)', () => {
     it('starts a bot with the commands and the notifications', async () => {
