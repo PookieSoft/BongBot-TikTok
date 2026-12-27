@@ -3,11 +3,9 @@ dist
 coverage
 test-results
 logs
-data
 *.log
 
 package-lock.json
-bun.lock
 
 .claude
 

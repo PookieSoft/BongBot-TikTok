@@ -1,0 +1,31 @@
+[Unit]
+Description=BongBot TikTok Develop Service for branch %i (auto-stops after 1 hour)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Environment="BRANCH_NAME=%i"
+
+ExecStartPre=-/usr/bin/docker stop bongbot-tiktok-develop-%i
+ExecStartPre=-/usr/bin/docker rm bongbot-tiktok-develop-%i
+ExecStartPre=/usr/bin/docker pull mirasi/bongbot-tiktok-develop:latest
+# the container's user, 65532, must own its log folder
+ExecStartPre=/usr/bin/mkdir -p /etc/bongbot/logs-dev/tiktok-%i
+ExecStartPre=/usr/bin/chown -R 65532:65532 /etc/bongbot/logs-dev/tiktok-%i
+
+ExecStart=/usr/bin/docker run \
+  --name bongbot-tiktok-develop-%i \
+  --env-file /etc/bongbot/tiktok-dev.env \
+  --env BRANCH=${BRANCH_NAME} \
+  --volume /etc/bongbot/logs-dev/tiktok-%i:/app/logs \
+  mirasi/bongbot-tiktok-develop:latest
+
+ExecStop=/usr/bin/docker stop bongbot-tiktok-develop-%i
+ExecStopPost=/usr/bin/docker rm bongbot-tiktok-develop-%i
+
+RuntimeMaxSec=3600
+
+Type=simple
+
+[Install]
+WantedBy=multi-user.target
