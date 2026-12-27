@@ -1,6 +1,5 @@
 import esbuild from 'esbuild';
 
-const isWatch = process.argv.includes('--watch');
 const isLib = process.argv.includes('--lib');
 
 const standaloneBuildOptions = {
@@ -37,11 +36,5 @@ const libBuildOptions = {
 
 const buildOptions = isLib ? libBuildOptions : standaloneBuildOptions;
 
-if (isWatch) {
-    const ctx = await esbuild.context(buildOptions);
-    await ctx.watch();
-    console.log('Watching for changes...');
-} else {
-    await esbuild.build(buildOptions);
-    console.log('Build complete!');
-}
+await esbuild.build(buildOptions);
+console.log('Build complete!');
