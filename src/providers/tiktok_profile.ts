@@ -1,3 +1,4 @@
+import type { Caller } from '@pookiesoft/bongbot-core';
 import type { ProfileLookup } from './types.js';
 
 const PROFILE_DATA = /<script[^>]*id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)<\/script>/s;
@@ -8,7 +9,7 @@ const TIMEOUT_MS = 5_000;
 const NO_SUCH_USER = 10221;
 
 /** Reads a user's public profile page, as TikTok has no open API for this. */
-export function createProfileLookup(caller: PageCaller): ProfileLookup {
+export function createProfileLookup(caller: Pick<Caller, 'get'>): ProfileLookup {
     return async (username) => {
         const signal = AbortSignal.timeout(TIMEOUT_MS);
         const page = await caller.get('https://www.tiktok.com', `/@${username}`, null, HEADERS, 'binary', signal);
@@ -18,23 +19,10 @@ export function createProfileLookup(caller: PageCaller): ProfileLookup {
         const user = detail?.userInfo?.user;
         if (!user) throw new Error(`TikTok returned no profile for @${username}`);
         const { roomId, nickname, avatarLarger, avatarMedium } = user;
-        const isLive = Boolean(roomId) && roomId !== '0';
         return {
-            roomId: isLive ? roomId : undefined,
+            roomId: roomId && roomId !== '0' ? roomId : undefined,
             displayName: nickname,
             avatarUrl: avatarLarger ?? avatarMedium,
         };
     };
-}
-
-/** The part of bongbot-core's `Caller` this needs. */
-interface PageCaller {
-    get(
-        url: string,
-        path: string,
-        params: null,
-        headers: Record<string, string>,
-        responseType: 'binary',
-        signal: AbortSignal
-    ): Promise<{ data: Buffer } | null>;
 }
