@@ -38,11 +38,15 @@ export class StreamerStore {
     }
 
     listByGuild(guildId: string): Streamer[] {
-        return this.database.prepare('SELECT * FROM registrations WHERE guildId = ?').all(guildId) as Streamer[];
+        return this.list('guildId', guildId);
     }
 
     listByUsername(username: string): Streamer[] {
-        return this.database.prepare('SELECT * FROM registrations WHERE username = ?').all(username) as Streamer[];
+        return this.list('username', username);
+    }
+
+    private list(column: 'guildId' | 'username', value: string): Streamer[] {
+        return this.database.prepare(`SELECT * FROM registrations WHERE ${column} = ?`).all(value) as Streamer[];
     }
 }
 
