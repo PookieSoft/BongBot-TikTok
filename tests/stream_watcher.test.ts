@@ -219,7 +219,7 @@ describe('watchStreams', () => {
         expect(store.listUsernames()).toEqual(['nick']);
     });
 
-    it('tells every channel about a missing account, without mentioning anyone', async () => {
+    it('tells the channel once about a missing account, without mentioning anyone', async () => {
         store.register({ ...NICK, username: 'a_b', channelId: 'c2' });
         store.unregister('nick', 'c1');
         findProfile.mockResolvedValue(undefined);

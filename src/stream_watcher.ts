@@ -39,8 +39,8 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
             return;
         }
         store.clearMissing(username);
-        if (!profile.roomId) return;
         const { roomId } = profile;
+        if (!roomId) return;
         const registrations = store.listByUsername(username);
         const now = Date.now();
         store.recordLive(username, roomId, now);
