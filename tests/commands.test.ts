@@ -201,6 +201,12 @@ describe('commands', () => {
         expect(reply).toMatchObject({ isError: true, embeds: [{ description: 'TikTok has no account named @nick.' }] });
         expect(store.listUsernames()).toEqual([]);
     });
+
+    it('/register forgets that an account was missing before', async () => {
+        store.recordMissing('nick');
+        await run('register', { username: 'nick' });
+        expect(store.recordMissing('nick')).toBe(1);
+    });
 });
 
 interface Setting {
