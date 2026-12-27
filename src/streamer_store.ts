@@ -1,6 +1,6 @@
 import type { SqliteDatabase } from '@pookiesoft/bongbot-core';
 
-/** Remembers which streamer is announced in which channel. */
+/** Remembers which streamer is announced in which channel, and their last stream. */
 export class StreamerStore {
     constructor(private readonly database: SqliteDatabase) {
         database.exec(`
@@ -10,6 +10,8 @@ export class StreamerStore {
                 guildId TEXT NOT NULL,
                 twitch TEXT,
                 instagram TEXT,
+                roomId TEXT,
+                lastLiveAt INTEGER NOT NULL DEFAULT 0,
                 PRIMARY KEY (username, channelId)
             )
         `);
@@ -34,21 +36,25 @@ export class StreamerStore {
 
     listUsernames(): string[] {
         const rows = this.database.prepare('SELECT DISTINCT username FROM registrations ORDER BY username').all();
-        return (rows as Streamer[]).map(({ username }) => username);
+        return (rows as Registration[]).map(({ username }) => username);
     }
 
-    listByGuild(guildId: string): Streamer[] {
+    listByGuild(guildId: string): Registration[] {
         return this.list('guildId', guildId);
     }
 
-    listByUsername(username: string): Streamer[] {
+    listByUsername(username: string): Registration[] {
         return this.list('username', username);
     }
 
-    recordLive(_username: string, _roomId: string, _time: number): void {}
+    recordLive(username: string, roomId: string, time: number): void {
+        this.database
+            .prepare('UPDATE registrations SET roomId = ?, lastLiveAt = ? WHERE username = ?')
+            .run(roomId, time, username);
+    }
 
-    private list(column: 'guildId' | 'username', value: string): Streamer[] {
-        return this.database.prepare(`SELECT * FROM registrations WHERE ${column} = ?`).all(value) as Streamer[];
+    private list(column: 'guildId' | 'username', value: string): Registration[] {
+        return this.database.prepare(`SELECT * FROM registrations WHERE ${column} = ?`).all(value) as Registration[];
     }
 }
 
@@ -59,4 +65,11 @@ export interface Streamer {
     guildId: string;
     twitch: string | null;
     instagram: string | null;
+}
+
+export interface Registration extends Streamer {
+    /** the last stream that was seen */
+    roomId: string | null;
+    /** when they were last seen live, in milliseconds; 0 if never */
+    lastLiveAt: number;
 }
