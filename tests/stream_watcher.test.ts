@@ -162,4 +162,16 @@ describe('watchStreams', () => {
         );
         expect(send).toHaveBeenCalledTimes(2);
     });
+
+    it.each([
+        ['does not exist', null],
+        ['cannot be posted in', { isSendable: () => false }],
+    ])('logs a channel that %s', async (_description, channel) => {
+        findProfile.mockResolvedValue(LIVE);
+        fetchChannel.mockResolvedValue(channel);
+        await runMinutes(2);
+        expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ message: expect.stringContaining('channel c1') })
+        );
+    });
 });
