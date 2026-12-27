@@ -32,7 +32,8 @@ export class StreamerStore {
     }
 
     listUsernames(): string[] {
-        return [];
+        const rows = this.database.prepare('SELECT DISTINCT username FROM registrations ORDER BY username').all();
+        return (rows as Streamer[]).map(({ username }) => username);
     }
 
     listByUsername(username: string): Streamer[] {
