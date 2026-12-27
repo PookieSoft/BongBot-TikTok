@@ -11,9 +11,14 @@ export function createProfileLookup(caller: PageCaller): ProfileLookup {
         const json = page?.data.toString().match(PROFILE_DATA)?.[1];
         const user = json && JSON.parse(json).__DEFAULT_SCOPE__?.['webapp.user-detail']?.userInfo?.user;
         if (!user) throw new Error(`TikTok returned no profile for @${username}`);
-        const { roomId, avatarLarger, avatarMedium } = user;
+        const { roomId, nickname, avatarLarger, avatarMedium } = user;
         const isLive = Boolean(roomId) && roomId !== '0';
-        return { isLive, roomId: isLive ? roomId : undefined, avatarUrl: avatarLarger ?? avatarMedium };
+        return {
+            isLive,
+            roomId: isLive ? roomId : undefined,
+            displayName: nickname,
+            avatarUrl: avatarLarger ?? avatarMedium,
+        };
     };
 }
 
@@ -23,6 +28,7 @@ export interface TikTokProfile {
     isLive: boolean;
     /** the stream's ID; missing while the user is offline */
     roomId?: string;
+    displayName: string;
     avatarUrl?: string;
 }
 
