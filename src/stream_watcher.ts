@@ -14,8 +14,12 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
     function checkAll() {
         const usernames = store.listUsernames();
         usernames.forEach((username, index) => {
-            setTimeout(() => check(username), (index * CHECK_INTERVAL_MS) / usernames.length);
+            setTimeout(() => check(username).catch(logFailure), (index * CHECK_INTERVAL_MS) / usernames.length);
         });
+    }
+
+    function logFailure(error: unknown) {
+        logger.error(new Error(`Could not check the streamers: ${error}`));
     }
 
     async function check(username: string) {
@@ -46,7 +50,7 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
         try {
             checkAll();
         } catch (error) {
-            logger.error(new Error(`Could not check the streamers: ${error}`));
+            logFailure(error);
         }
     }, CHECK_INTERVAL_MS);
     return () => clearInterval(timer);
