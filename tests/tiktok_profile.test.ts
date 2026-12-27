@@ -52,13 +52,17 @@ describe('createProfileLookup', () => {
         const get = vi.fn().mockRejectedValue(new Error('403'));
         await expect(createProfileLookup({ get })('nick')).rejects.toThrow('403');
     });
+
+    it('gives nothing for an account that does not exist', async () => {
+        await expect(lookUp(toPage(undefined, 10221))).resolves.toBeUndefined();
+    });
 });
 
 function lookUp(page: { data: Buffer } | null) {
     return createProfileLookup({ get: async () => page })('nick');
 }
 
-function toPage(user: object | undefined) {
-    const json = JSON.stringify({ __DEFAULT_SCOPE__: { 'webapp.user-detail': { userInfo: { user } } } });
+function toPage(user: object | undefined, statusCode = 0) {
+    const json = JSON.stringify({ __DEFAULT_SCOPE__: { 'webapp.user-detail': { statusCode, userInfo: { user } } } });
     return { data: Buffer.from(`<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="json">${json}</script>`) };
 }
