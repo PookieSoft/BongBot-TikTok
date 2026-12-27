@@ -17,15 +17,20 @@ export function createCommands(store: StreamerStore): LiveCommand[] {
                 .addStringOption((option) =>
                     option.setName('instagram').setDescription('Their Instagram username, to add a link')
                 ),
-            async execute({ options, channelId, guildId }: GuildInteraction) {
-                const username = options.getString('username', true);
-                const twitch = options.getString('twitch');
-                const instagram = options.getString('instagram');
+            async execute(interaction: GuildInteraction) {
+                const { channelId, guildId } = interaction;
+                const username = readAccountName(interaction, 'username')!;
+                const twitch = readAccountName(interaction, 'twitch');
+                const instagram = readAccountName(interaction, 'instagram');
                 store.register({ username, channelId, guildId, twitch, instagram });
                 return {};
             },
         },
     ];
+}
+
+function readAccountName({ options }: GuildInteraction, option: string): string | null {
+    return options.getString(option)?.trim().replace(/^@/, '').toLowerCase() ?? null;
 }
 
 /** The command shape that bongbot-core registers. */
