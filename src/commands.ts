@@ -43,8 +43,15 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
         {
             data: new SlashCommandBuilder()
                 .setName('unregister')
-                .setDescription('Stop announcing a TikTok streamer in this channel'),
-            execute: async () => ({}),
+                .setDescription('Stop announcing a TikTok streamer in this channel')
+                .addStringOption((option) =>
+                    option.setName('username').setDescription('Their TikTok username').setRequired(true)
+                ),
+            async execute(interaction: GuildInteraction) {
+                const username = readAccountName(interaction, 'username')!;
+                store.unregister(username, interaction.channelId);
+                return { content: `I will no longer announce @${username} here.`, allowedMentions: { parse: [] } };
+            },
         },
     ];
 }
