@@ -4,7 +4,7 @@ import type { ProfileLookup } from './tiktok_profile.js';
 
 const CHECK_INTERVAL_MS = 2 * 60_000;
 /** A stream that starts this soon after the last one is taken for a dropped connection. */
-const DROPPED_STREAM_MS = 60 * 60_000;
+const DROPPED_STREAM_MS = 15 * 60_000;
 
 /** Checks every streamer all day. Returns a function that stops it. */
 export function watchStreams({ client, store, findProfile }: WatcherOptions): () => void {
