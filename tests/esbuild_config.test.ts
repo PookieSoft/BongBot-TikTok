@@ -16,7 +16,7 @@ describe('esbuild.config.mjs (library bundle)', () => {
         execFileSync(process.execPath, ['esbuild.config.mjs', '--lib'], { cwd: REPO_ROOT, stdio: 'pipe' });
         writeFileSync(
             IMPORT_SCRIPT_PATH,
-            `const { readSettings } = await import(${JSON.stringify(BUNDLE_URL)}); console.log(typeof readSettings);`
+            `const { startLiveNotifications } = await import(${JSON.stringify(BUNDLE_URL)}); console.log(typeof startLiveNotifications);`
         );
     }, BUILD_TIMEOUT_MS);
 
