@@ -6,6 +6,8 @@ import type { ProfileLookup, TikTokProfile } from './tiktok_profile.js';
 const CHECK_INTERVAL_MS = 2 * 60_000;
 /** A stream that starts this soon after the last one is taken for a dropped connection. */
 const DROPPED_STREAM_MS = 15 * 60_000;
+/** a day of checks in a row */
+const MISSING_CHECKS = (24 * 60 * 60_000) / CHECK_INTERVAL_MS;
 const LINK_LIST = new Intl.ListFormat('en-GB', { type: 'disjunction' });
 
 /** Checks every streamer all day. Returns a function that stops it. */
@@ -30,7 +32,11 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
             logger.debug(`Could not check whether @${username} is live: ${error}`);
             return;
         }
-        if (!profile?.roomId) return;
+        if (!profile) {
+            if (store.recordMissing(username) >= MISSING_CHECKS) removeMissing(username);
+            return;
+        }
+        if (!profile.roomId) return;
         const { roomId } = profile;
         const registrations = store.listByUsername(username);
         const now = Date.now();
@@ -45,6 +51,10 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
                 );
             }
         }
+    }
+
+    function removeMissing(username: string) {
+        for (const { channelId } of store.listByUsername(username)) store.unregister(username, channelId);
     }
 
     const timer = setInterval(() => {
