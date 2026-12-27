@@ -11,15 +11,13 @@ const LINK_LIST = new Intl.ListFormat('en-GB', { type: 'disjunction' });
 /** Checks every streamer all day. Returns a function that stops it. */
 export function watchStreams({ client, store, findProfile, logger }: WatcherOptions): () => void {
     /** spreads the lookups, as TikTok blocks clients that ask too often */
-    function checkAll() {
+    async function checkAll() {
         const usernames = store.listUsernames();
-        usernames.forEach((username, index) => {
-            setTimeout(() => check(username).catch(logFailure), (index * CHECK_INTERVAL_MS) / usernames.length);
+        const checks = usernames.map(async (username, index) => {
+            await new Promise((resolve) => setTimeout(resolve, (index * CHECK_INTERVAL_MS) / usernames.length));
+            await check(username);
         });
-    }
-
-    function logFailure(error: unknown) {
-        logger.error(new Error(`Could not check the streamers: ${error}`));
+        await Promise.all(checks);
     }
 
     async function check(username: string) {
@@ -47,11 +45,7 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
     }
 
     const timer = setInterval(() => {
-        try {
-            checkAll();
-        } catch (error) {
-            logFailure(error);
-        }
+        checkAll().catch((error) => logger.error(new Error(`Could not check the streamers: ${error}`)));
     }, CHECK_INTERVAL_MS);
     return () => clearInterval(timer);
 }
