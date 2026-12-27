@@ -194,6 +194,13 @@ describe('commands', () => {
         const reply = await run('unregister', { username: '_nick_' });
         expect(reply.content).toContain('@\\_nick\\_');
     });
+
+    it('/register refuses an account that does not exist', async () => {
+        findProfile.mockResolvedValue(undefined);
+        const reply = await run('register', { username: 'nick' });
+        expect(reply).toMatchObject({ isError: true, embeds: [{ description: 'TikTok has no account named @nick.' }] });
+        expect(store.listUsernames()).toEqual([]);
+    });
 });
 
 interface Setting {
