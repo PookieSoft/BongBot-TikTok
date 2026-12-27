@@ -3,10 +3,10 @@ import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
 import type { Client } from 'discord.js';
 import { SqliteStreamerStore } from '../../src/providers/sqlite_streamer_store.js';
 import { watchStreams } from '../../src/services/stream_watcher.js';
-import type { Streamer, StreamerStore } from '../../src/providers/types.js';
+import { NICK } from '../utils/command_test_utils.js';
+import type { StreamerStore } from '../../src/providers/types.js';
 
 const MINUTE_MS = 60_000;
-const NICK: Streamer = { username: 'nick', channelId: 'c1', guildId: 'g1', twitch: null, instagram: null };
 const OFFLINE = { displayName: 'Nick' };
 const LIVE = { roomId: 'room1', displayName: 'Nick' };
 

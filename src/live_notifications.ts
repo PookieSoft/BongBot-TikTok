@@ -1,5 +1,7 @@
 import { Caller, LOGGER, onShutdown, openSqliteDatabase } from '@pookiesoft/bongbot-core';
-import { createCommands } from './commands.js';
+import { createRegisterCommand } from './commands/register.js';
+import { createStreamersCommand } from './commands/streamers.js';
+import { createUnregisterCommand } from './commands/unregister.js';
 import { SqliteStreamerStore } from './providers/sqlite_streamer_store.js';
 import { createProfileLookup } from './providers/tiktok_profile.js';
 import { watchStreams } from './services/stream_watcher.js';
@@ -27,7 +29,7 @@ export function startLiveNotifications(
         stop();
         store.close();
     });
-    return createCommands(store, findProfile);
+    return [createRegisterCommand(store, findProfile), createUnregisterCommand(store), createStreamersCommand(store)];
 }
 
 export interface LiveNotificationsOptions {

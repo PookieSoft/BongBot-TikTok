@@ -2,10 +2,10 @@ import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { PermissionsBitField } from 'discord.js';
-import type { ChatInputCommandInteraction, Client } from 'discord.js';
+import type { Client } from 'discord.js';
 import { SqliteStreamerStore } from '../src/providers/sqlite_streamer_store.js';
 import { startLiveNotifications } from '../src/live_notifications.js';
+import { buildInteraction, NICK } from './utils/command_test_utils.js';
 
 const { mockOnShutdown, mockOpenDatabase } = vi.hoisted(() => ({ mockOnShutdown: vi.fn(), mockOpenDatabase: vi.fn() }));
 vi.mock('@pookiesoft/bongbot-core', async (importOriginal) => ({
@@ -43,7 +43,7 @@ describe('startLiveNotifications', () => {
         const folder = mkdtempSync(path.join(tmpdir(), 'tiktok-restart-'));
         vi.stubEnv('TIKTOK_DATABASE_PATH', path.join(folder, 'tiktok.db'));
         const [register] = startLiveNotifications(client, { findProfile, logger });
-        await register.execute(buildInteraction());
+        await register.execute(buildInteraction({ username: 'nick' }));
         await vi.advanceTimersByTimeAsync(CHECK_INTERVAL_MS + 1_000);
         mockOnShutdown.mock.calls[0][1]();
         vi.setSystemTime(Date.now() + 60 * 60_000);
@@ -69,13 +69,7 @@ describe('startLiveNotifications', () => {
         const database = openSqliteDatabase(':memory:');
         mockOpenDatabase.mockReturnValue(database);
         startLiveNotifications(client);
-        new SqliteStreamerStore(database).register({
-            username: 'nick',
-            channelId: 'c1',
-            guildId: 'g1',
-            twitch: null,
-            instagram: null,
-        });
+        new SqliteStreamerStore(database).register(NICK);
         await vi.advanceTimersByTimeAsync(CHECK_INTERVAL_MS + 1_000);
         expect(get).toHaveBeenCalledOnce();
         expect(debug).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('no network in tests'));
@@ -92,14 +86,3 @@ describe('startLiveNotifications', () => {
         });
     });
 });
-
-function buildInteraction() {
-    return {
-        channelId: 'c1',
-        guildId: 'g1',
-        channel: { isThread: () => false },
-        memberPermissions: new PermissionsBitField(PermissionsBitField.All),
-        appPermissions: new PermissionsBitField(PermissionsBitField.All),
-        options: { getString: (option: string) => (option === 'username' ? 'nick' : null) },
-    } as unknown as ChatInputCommandInteraction;
-}

@@ -25,12 +25,17 @@ The rules in this file are specific to this project and take precedence over the
     - `standalone.ts` - Entry point for the standalone bot
     - `index.ts` - Package exports for composite bots
     - `live_notifications.ts` - `startLiveNotifications`: joins the parts below, and holds the package's public types
-    - `commands.ts` - The slash commands
-    - `stream_watcher.ts` - Checks every streamer every 2 minutes, and announces each new stream
-    - `streamer_store.ts` - Keeps the registered streamers and their last stream in SQLite
-    - `tiktok_profile.ts` - Reads a user's TikTok page to see whether they are live
+    - `commands/` - One file per slash command
+        - `build_commands.ts` - Builds the command list for the standalone bot
+        - `shared/live_command.ts` - What the commands have in common: error replies, the permission check and reading account names
+    - `services/stream_watcher.ts` - Checks every streamer every 2 minutes, and announces each new stream
+    - `providers/` - Where the data comes from
+        - `types.ts` - The `StreamerStore` and `ProfileLookup` contracts
+        - `sqlite_streamer_store.ts` - Keeps the registered streamers and their last stream in SQLite
+        - `tiktok_profile.ts` - Reads a user's TikTok page to see whether they are live
 - `tests/` - Test files, mirroring the `src/` layout
     - `setup.ts` - A silent logger, so tests never write to `logs/`
+    - `utils/` - Shared helpers for command tests
 - `daemons/` - systemd units for production and per-branch dev deployments
 - `data/`, `logs/` - The database and runtime logs (in `.gitignore`, never commit)
 
@@ -85,7 +90,7 @@ npm run build-dev
 npm test
 
 # Run a single test file (coverage off, as one file cannot reach 100%)
-npx vitest run --coverage.enabled=false tests/commands.test.ts
+npx vitest run --coverage.enabled=false tests/commands/register.test.ts
 
 # Check types and formatting
 npm run typecheck
@@ -95,6 +100,6 @@ npm run format:check
 ### Testing Setup
 
 - Import test APIs from `vitest`; globals are not enabled.
-- Pass fakes in through the parameters of `startLiveNotifications`, `watchStreams`, `createCommands` and `createProfileLookup`. No test may reach TikTok or Discord.
+- Pass fakes in through the parameters of `startLiveNotifications`, `watchStreams`, the `create…Command` functions and `createProfileLookup`. No test may reach TikTok or Discord.
 - Use `vi.useFakeTimers()` for time-dependent tests.
 - `npm test` writes `coverage/` and `test-results/junit.xml`, which the shared CI reads. Keep those reporters when changing the config.

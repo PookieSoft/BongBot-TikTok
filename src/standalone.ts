@@ -1,4 +1,4 @@
-import { basicStart, commandBuilder } from '@pookiesoft/bongbot-core';
-import { startLiveNotifications } from './live_notifications.js';
+import { basicStart } from '@pookiesoft/bongbot-core';
+import buildCommands from './commands/build_commands.js';
 
-await basicStart('PookieSoft', 'BongBot-TikTok', (bot) => commandBuilder(bot, startLiveNotifications(bot)));
+await basicStart('PookieSoft', 'BongBot-TikTok', buildCommands);
