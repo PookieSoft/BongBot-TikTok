@@ -3,8 +3,12 @@ import { createCommands } from './commands.js';
 import { watchStreams } from './stream_watcher.js';
 import { StreamerStore } from './streamer_store.js';
 import { createProfileLookup } from './tiktok_profile.js';
-import type { LiveCommand } from './commands.js';
-import type { NotifierClient, NotifierLogger } from './stream_watcher.js';
+import type {
+    BaseMessageOptions,
+    ChatInputCommandInteraction,
+    Client,
+    SlashCommandOptionsOnlyBuilder,
+} from 'discord.js';
 import type { ProfileLookup } from './tiktok_profile.js';
 
 /** Starts checking the registered streamers. Returns the commands that manage them, for the bot to register. */
@@ -32,4 +36,20 @@ export interface LiveNotificationsOptions {
     findProfile?: ProfileLookup;
     /** defaults to bongbot-core's logger */
     logger?: NotifierLogger;
+}
+
+/** The command shape that bongbot-core registers. */
+export interface LiveCommand {
+    data: SlashCommandOptionsOnlyBuilder;
+    execute(interaction: ChatInputCommandInteraction): Promise<BaseMessageOptions>;
+    /** what BongBot's `/help` shows */
+    fullDesc: { description: string; options: { name: string; description: string }[] };
+}
+
+/** Any discord.js client will do. BongBot's also has a version, for the footer. */
+export type NotifierClient = Pick<Client, 'user' | 'channels'> & { version?: string };
+
+export interface NotifierLogger {
+    debug(message: string): void;
+    error(error: Error): void;
 }

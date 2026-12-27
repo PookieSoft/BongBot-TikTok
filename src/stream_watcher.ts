@@ -1,5 +1,5 @@
 import { Colors, EmbedBuilder } from 'discord.js';
-import type { Client } from 'discord.js';
+import type { NotifierClient, NotifierLogger } from './live_notifications.js';
 import type { Registration, StreamerStore } from './streamer_store.js';
 import type { ProfileLookup, TikTokProfile } from './tiktok_profile.js';
 
@@ -78,12 +78,4 @@ export interface WatcherOptions {
     store: StreamerStore;
     findProfile: ProfileLookup;
     logger: NotifierLogger;
-}
-
-/** Any discord.js client will do. BongBot's also has a version, for the footer. */
-export type NotifierClient = Pick<Client, 'user' | 'channels'> & { version?: string };
-
-export interface NotifierLogger {
-    debug(message: string): void;
-    error(error: Error): void;
 }

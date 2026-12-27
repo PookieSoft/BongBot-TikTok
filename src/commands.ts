@@ -6,6 +6,7 @@ import type {
     SlashCommandOptionsOnlyBuilder,
     SlashCommandStringOption,
 } from 'discord.js';
+import type { LiveCommand } from './live_notifications.js';
 import type { StreamerStore } from './streamer_store.js';
 import type { ProfileLookup } from './tiktok_profile.js';
 
@@ -117,14 +118,6 @@ function readAccountName({ options }: GuildInteraction, option: string): string 
     const name = value.trim().replace(/^@/, '').toLowerCase();
     if (!ACCOUNT_NAME.test(name)) throw new Error(`The ${option} option is not a valid account name.`);
     return name;
-}
-
-/** The command shape that bongbot-core registers. */
-export interface LiveCommand {
-    data: SlashCommandOptionsOnlyBuilder;
-    execute(interaction: ChatInputCommandInteraction): Promise<BaseMessageOptions>;
-    /** what BongBot's `/help` shows */
-    fullDesc: { description: string; options: { name: string; description: string }[] };
 }
 
 /** the commands are only offered in servers */
