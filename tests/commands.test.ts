@@ -188,6 +188,12 @@ describe('commands', () => {
         const reply = await run('register', { username: 'nick' });
         expect(reply.content).toContain('**\\*Nick\\***');
     });
+
+    it('/unregister shows a name with Markdown characters as it is', async () => {
+        store.register({ ...NICK, username: '_nick_' });
+        const reply = await run('unregister', { username: '_nick_' });
+        expect(reply.content).toContain('@\\_nick\\_');
+    });
 });
 
 interface Setting {
