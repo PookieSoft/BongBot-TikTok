@@ -23,15 +23,15 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
     }
 
     async function check(username: string) {
-        let profile: TikTokProfile;
+        let profile: TikTokProfile | undefined;
         try {
             profile = await findProfile(username);
         } catch (error) {
             logger.debug(`Could not check whether @${username} is live: ${error}`);
             return;
         }
+        if (!profile?.roomId) return;
         const { roomId } = profile;
-        if (!roomId) return;
         const registrations = store.listByUsername(username);
         const now = Date.now();
         store.recordLive(username, roomId, now);

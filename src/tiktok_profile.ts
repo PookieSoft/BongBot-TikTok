@@ -21,7 +21,8 @@ export function createProfileLookup(caller: PageCaller): ProfileLookup {
     };
 }
 
-export type ProfileLookup = (username: string) => Promise<TikTokProfile>;
+/** Gives nothing if the account does not exist, and throws if TikTok cannot tell. */
+export type ProfileLookup = (username: string) => Promise<TikTokProfile | undefined>;
 
 export interface TikTokProfile {
     /** the stream's ID; missing while the user is offline */
