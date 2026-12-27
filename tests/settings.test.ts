@@ -45,6 +45,8 @@ describe('readSettings', () => {
         ['LIVE_DISPLAY_NAME', { LIVE_DISPLAY_NAME: '' }],
         ['TIKTOK_LIVE_CHANNEL_IDS', { TIKTOK_LIVE_CHANNEL_IDS: undefined }],
         ['TIKTOK_LIVE_CHANNEL_IDS', { TIKTOK_LIVE_CHANNEL_IDS: ' , ' }],
+        ['TWITCH_USERNAME', { TWITCH_STREAM: 'true' }],
+        ['INSTA_USERNAME', { INSTA_STREAM: 'true' }],
         ['LIVE_START_TIME', { LIVE_START_TIME: 'noon' }],
         ['LIVE_START_TIME', { LIVE_START_TIME: '-1' }],
         ['LIVE_END_TIME', { LIVE_END_TIME: '24' }],
