@@ -3,6 +3,8 @@ import type { StreamerStore } from './streamer_store.js';
 import type { ProfileLookup } from './tiktok_profile.js';
 
 const CHECK_INTERVAL_MS = 2 * 60_000;
+/** A stream that starts this soon after the last one is taken for a dropped connection. */
+const DROPPED_STREAM_MS = 60 * 60_000;
 
 /** Checks every streamer all day. Returns a function that stops it. */
 export function watchStreams({ client, store, findProfile }: WatcherOptions): () => void {
@@ -18,9 +20,10 @@ export function watchStreams({ client, store, findProfile }: WatcherOptions): ()
         const { roomId } = await findProfile(username);
         if (!roomId) return;
         const registrations = store.listByUsername(username);
-        store.recordLive(username, roomId, Date.now());
+        const now = Date.now();
+        store.recordLive(username, roomId, now);
         for (const registration of registrations) {
-            if (registration.roomId === roomId) continue;
+            if (registration.roomId === roomId || now - registration.lastLiveAt <= DROPPED_STREAM_MS) continue;
             await notify(client, registration.channelId);
         }
     }
