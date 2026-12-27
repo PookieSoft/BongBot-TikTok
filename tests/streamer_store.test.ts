@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
 import { StreamerStore } from '../src/streamer_store.js';
 
+const NICK = { username: 'nick', channelId: 'c1', twitch: null, instagram: null };
+
 describe('StreamerStore', () => {
     let store: StreamerStore;
 
@@ -10,12 +12,16 @@ describe('StreamerStore', () => {
     });
 
     it('keeps a streamer in several channels', () => {
-        store.register({ username: 'nick', channelId: 'c1' });
-        store.register({ username: 'nick', channelId: 'c2' });
-        store.register({ username: 'zoe', channelId: 'c1' });
-        expect(store.listByUsername('nick')).toEqual([
-            { username: 'nick', channelId: 'c1' },
-            { username: 'nick', channelId: 'c2' },
-        ]);
+        store.register(NICK);
+        store.register({ ...NICK, channelId: 'c2' });
+        store.register({ ...NICK, username: 'zoe' });
+        expect(store.listByUsername('nick')).toEqual([NICK, { ...NICK, channelId: 'c2' }]);
+    });
+
+    it('keeps one registration per channel, with the newest links', () => {
+        const linked = { ...NICK, twitch: 'nick_tv', instagram: 'nick.pics' };
+        store.register(NICK);
+        store.register(linked);
+        expect(store.listByUsername('nick')).toEqual([linked]);
     });
 });
