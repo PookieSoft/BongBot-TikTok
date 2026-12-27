@@ -23,7 +23,11 @@ export class StreamerStore {
             .run(username, channelId, twitch, instagram);
     }
 
-    unregister(_username: string, _channelId: string): void {}
+    unregister(username: string, channelId: string): void {
+        this.database
+            .prepare('DELETE FROM registrations WHERE username = ? AND channelId = ?')
+            .run(username, channelId);
+    }
 
     listByUsername(username: string): Streamer[] {
         return this.database.prepare('SELECT * FROM registrations WHERE username = ?').all(username) as Streamer[];
