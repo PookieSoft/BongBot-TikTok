@@ -6,11 +6,14 @@ import { PermissionsBitField } from 'discord.js';
 import type { ChatInputCommandInteraction, Client } from 'discord.js';
 import { startLiveNotifications } from '../src/live_notifications.js';
 
-const { mockOnShutdown } = vi.hoisted(() => ({ mockOnShutdown: vi.fn() }));
+const { mockOnShutdown, mockOpenDatabase } = vi.hoisted(() => ({ mockOnShutdown: vi.fn(), mockOpenDatabase: vi.fn() }));
 vi.mock('@pookiesoft/bongbot-core', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     onShutdown: mockOnShutdown,
+    openSqliteDatabase: mockOpenDatabase,
 }));
+const { openSqliteDatabase } =
+    await vi.importActual<typeof import('@pookiesoft/bongbot-core')>('@pookiesoft/bongbot-core');
 
 const CHECK_INTERVAL_MS = 2 * 60_000;
 
@@ -26,6 +29,7 @@ describe('startLiveNotifications', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         vi.useFakeTimers();
+        mockOpenDatabase.mockImplementation(openSqliteDatabase);
         findProfile.mockResolvedValue({ roomId: 'room1', displayName: 'Nick' });
     });
 
@@ -56,6 +60,13 @@ describe('startLiveNotifications', () => {
         await expect(streamers.execute(buildInteraction())).resolves.toHaveProperty('embeds');
         mockOnShutdown.mock.calls[1][1]();
         rmSync(folder, { recursive: true });
+    });
+
+    it('keeps its database in the data folder by default', () => {
+        vi.stubEnv('TIKTOK_DATABASE_PATH', '');
+        mockOpenDatabase.mockReturnValue(openSqliteDatabase(':memory:'));
+        startLiveNotifications(client, { findProfile, logger });
+        expect(mockOpenDatabase).toHaveBeenCalledExactlyOnceWith('./data/tiktok.db');
     });
 
     it('stops checking and closes its database when the bot stops', async () => {
