@@ -28,4 +28,9 @@ describe('commands', () => {
         await run('register', { username: 'nick' });
         expect(store.listByGuild('g1')).toMatchObject([{ username: 'nick', channelId: 'c1' }]);
     });
+
+    it('/register adds links to the other accounts', async () => {
+        await run('register', { username: 'nick', twitch: 'nick_tv', instagram: 'nick.pics' });
+        expect(store.listByGuild('g1')).toMatchObject([{ twitch: 'nick_tv', instagram: 'nick.pics' }]);
+    });
 });
