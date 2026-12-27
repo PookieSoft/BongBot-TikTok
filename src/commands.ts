@@ -6,7 +6,7 @@ import type { ProfileLookup } from './tiktok_profile.js';
 
 const ACCOUNT_NAME = /^[\w.]{1,30}$/;
 
-export function createCommands(store: StreamerStore, _findProfile: ProfileLookup): LiveCommand[] {
+export function createCommands(store: StreamerStore, findProfile: ProfileLookup): LiveCommand[] {
     return [
         {
             data: new SlashCommandBuilder()
@@ -27,6 +27,7 @@ export function createCommands(store: StreamerStore, _findProfile: ProfileLookup
                     const username = readAccountName(interaction, 'username')!;
                     const twitch = readAccountName(interaction, 'twitch');
                     const instagram = readAccountName(interaction, 'instagram');
+                    await findProfile(username);
                     store.register({ username, channelId, guildId, twitch, instagram });
                     return {};
                 } catch (error) {
