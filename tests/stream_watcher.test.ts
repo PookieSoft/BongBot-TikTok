@@ -115,4 +115,13 @@ describe('watchStreams', () => {
             thumbnail: { url: 'https://example.com/avatar.jpg' },
         });
     });
+
+    it('links to the other accounts', async () => {
+        store.register({ ...NICK, twitch: 'nick_tv', instagram: 'nick.pics' });
+        findProfile.mockResolvedValue(LIVE);
+        await runMinutes(2);
+        expect(getEmbed().fields[0].value).toBe(
+            'Watch on [TikTok](https://www.tiktok.com/@nick/live), [Twitch](https://www.twitch.tv/nick_tv) or [Instagram](https://www.instagram.com/nick.pics/live) now!'
+        );
+    });
 });
