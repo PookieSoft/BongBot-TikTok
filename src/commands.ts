@@ -61,6 +61,7 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
                 const lines = store.listByGuild(guildId).map(({ username, channelId }) => {
                     return `[@${escapeMarkdown(username)}](https://www.tiktok.com/@${username}) in <#${channelId}>`;
                 });
+                if (!lines.length) return { content: 'No streamers are registered yet. Add one with `/register`.' };
                 return { embeds: [{ title: 'TikTok streamers', description: lines.join('\n') }] };
             }),
         },
