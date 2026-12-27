@@ -231,4 +231,16 @@ describe('watchStreams', () => {
             allowedMentions: { parse: [] },
         });
     });
+
+    it('logs a channel that cannot hear about a missing account, and still tells the others', async () => {
+        store.register({ ...NICK, channelId: 'c2' });
+        findProfile.mockResolvedValue(undefined);
+        send.mockRejectedValueOnce(new Error('Missing Permissions'));
+        await runMinutes(24 * 60);
+        expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ message: expect.stringMatching(/@nick.*channel c1.*Missing Permissions/) })
+        );
+        expect(send).toHaveBeenCalledTimes(2);
+        expect(store.listUsernames()).toEqual([]);
+    });
 });
