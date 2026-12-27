@@ -1,35 +1,21 @@
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { vi, describe, it, expect } from 'vitest';
 
 const FAKE_BOT = { user: null };
-const SETTINGS = { username: 'nick' };
+const COMMANDS = [{ data: { name: 'register' } }];
 const mockBasicStart = vi.fn();
-const mockReadSettings = vi.fn();
-const mockStartLiveNotifier = vi.fn();
+const mockCommandBuilder = vi.fn(() => ['command JSON']);
+const mockStartLiveNotifications = vi.fn(() => COMMANDS);
 
-vi.doMock('@pookiesoft/bongbot-core', () => ({ basicStart: mockBasicStart }));
-vi.doMock('../src/settings.js', () => ({ readSettings: mockReadSettings }));
-vi.doMock('../src/live_notifier.js', () => ({ startLiveNotifier: mockStartLiveNotifier }));
+vi.doMock('@pookiesoft/bongbot-core', () => ({ basicStart: mockBasicStart, commandBuilder: mockCommandBuilder }));
+vi.doMock('../src/live_notifications.js', () => ({ startLiveNotifications: mockStartLiveNotifications }));
+vi.doMock('../src/live_notifier.js', () => ({ startLiveNotifier: vi.fn() }));
 
 describe('standalone (TikTok bot entry point)', () => {
-    beforeEach(() => {
-        vi.resetModules();
-        vi.resetAllMocks();
-        mockBasicStart.mockResolvedValue(FAKE_BOT);
-        mockReadSettings.mockReturnValue(SETTINGS);
-    });
-
-    it('starts a bot without commands, and the notifier', async () => {
+    it('starts a bot with the commands and the notifications', async () => {
         await import('../src/standalone.js');
         expect(mockBasicStart).toHaveBeenCalledExactlyOnceWith('PookieSoft', 'BongBot-TikTok', expect.any(Function));
-        expect(mockBasicStart.mock.calls[0][2]()).toEqual([]);
-        expect(mockStartLiveNotifier).toHaveBeenCalledExactlyOnceWith(FAKE_BOT, { settings: SETTINGS });
-    });
-
-    it('does not go online with wrong settings', async () => {
-        mockReadSettings.mockImplementation(() => {
-            throw new Error('LIVE_DISPLAY_NAME is required');
-        });
-        await expect(import('../src/standalone.js')).rejects.toThrow('LIVE_DISPLAY_NAME is required');
-        expect(mockBasicStart).not.toHaveBeenCalled();
+        expect(mockBasicStart.mock.calls[0][2](FAKE_BOT)).toEqual(['command JSON']);
+        expect(mockStartLiveNotifications).toHaveBeenCalledExactlyOnceWith(FAKE_BOT);
+        expect(mockCommandBuilder).toHaveBeenCalledExactlyOnceWith(FAKE_BOT, COMMANDS);
     });
 });
