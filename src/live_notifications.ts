@@ -1,10 +1,19 @@
+import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
+import { createCommands } from './commands.js';
+import { watchStreams } from './stream_watcher.js';
+import { StreamerStore } from './streamer_store.js';
 import type { LiveCommand } from './commands.js';
 import type { NotifierClient, NotifierLogger } from './stream_watcher.js';
 import type { ProfileLookup } from './tiktok_profile.js';
 
 /** Starts checking the registered streamers. Returns the commands that manage them, for the bot to register. */
-export function startLiveNotifications(_client: NotifierClient, _options: LiveNotificationsOptions): LiveCommand[] {
-    return [];
+export function startLiveNotifications(
+    client: NotifierClient,
+    { databasePath, findProfile, logger }: LiveNotificationsOptions
+): LiveCommand[] {
+    const store = new StreamerStore(openSqliteDatabase(databasePath));
+    watchStreams({ client, store, findProfile, logger });
+    return createCommands(store, findProfile);
 }
 
 export interface LiveNotificationsOptions {
