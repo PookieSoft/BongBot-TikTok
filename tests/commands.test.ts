@@ -152,6 +152,11 @@ describe('commands', () => {
             },
         ]);
     });
+
+    it('/streamers explains how to begin if there are none', async () => {
+        const reply = await run('streamers');
+        expect(reply).toEqual({ content: 'No streamers are registered yet. Add one with `/register`.' });
+    });
 });
 
 interface Setting {
