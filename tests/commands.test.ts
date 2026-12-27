@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
 import { PermissionFlagsBits, PermissionsBitField } from 'discord.js';
-import type { ChatInputCommandInteraction } from 'discord.js';
+import type { APIEmbed, ChatInputCommandInteraction } from 'discord.js';
 import { createCommands } from '../src/commands.js';
 import { StreamerStore } from '../src/streamer_store.js';
 
@@ -156,6 +156,14 @@ describe('commands', () => {
     it('/streamers explains how to begin if there are none', async () => {
         const reply = await run('streamers');
         expect(reply).toEqual({ content: 'No streamers are registered yet. Add one with `/register`.' });
+    });
+
+    it('/streamers fits a long list in one message', async () => {
+        const longName = 'a_'.repeat(14);
+        for (let number = 10; number < 60; number++) store.register({ ...NICK, username: `${longName}${number}` });
+        const [embed] = (await run('streamers')).embeds as APIEmbed[];
+        expect(embed.description!.length).toBeLessThanOrEqual(4_096);
+        expect(embed.description).toMatch(/\n…and 25 more$/);
     });
 });
 
