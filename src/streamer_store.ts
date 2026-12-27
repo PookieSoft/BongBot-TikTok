@@ -45,6 +45,8 @@ export class StreamerStore {
         return this.list('username', username);
     }
 
+    recordLive(_username: string, _roomId: string, _time: number): void {}
+
     private list(column: 'guildId' | 'username', value: string): Streamer[] {
         return this.database.prepare(`SELECT * FROM registrations WHERE ${column} = ?`).all(value) as Streamer[];
     }

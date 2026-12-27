@@ -2,7 +2,15 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
 import { StreamerStore } from '../src/streamer_store.js';
 
-const NICK = { username: 'nick', channelId: 'c1', guildId: 'g1', twitch: null, instagram: null };
+const NICK = {
+    username: 'nick',
+    channelId: 'c1',
+    guildId: 'g1',
+    twitch: null,
+    instagram: null,
+    roomId: null,
+    lastLiveAt: 0,
+};
 
 describe('StreamerStore', () => {
     let store: StreamerStore;
@@ -49,5 +57,15 @@ describe('StreamerStore', () => {
         store.register(NICK);
         store.register({ ...NICK, username: 'zoe', channelId: 'c2', guildId: 'g2' });
         expect(store.listByGuild('g1')).toEqual([NICK]);
+    });
+
+    it('remembers the last stream in every channel', () => {
+        store.register(NICK);
+        store.register({ ...NICK, channelId: 'c2' });
+        store.recordLive('nick', 'room1', 1_000);
+        expect(store.listByUsername('nick')).toMatchObject([
+            { channelId: 'c1', roomId: 'room1', lastLiveAt: 1_000 },
+            { channelId: 'c2', roomId: 'room1', lastLiveAt: 1_000 },
+        ]);
     });
 });
