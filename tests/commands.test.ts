@@ -139,6 +139,19 @@ describe('commands', () => {
         });
         expect(store.listUsernames()).toEqual(['nick']);
     });
+
+    it('/streamers lists the streamers of this server to anyone', async () => {
+        store.register(NICK);
+        store.register({ ...NICK, username: 'zoe_a_', channelId: 'c2' });
+        store.register({ ...NICK, username: 'other', guildId: 'g2' });
+        const reply = await run('streamers', {}, { member: [] });
+        expect(reply.embeds).toMatchObject([
+            {
+                description:
+                    '[@nick](https://www.tiktok.com/@nick) in <#c1>\n[@zoe\\_a\\_](https://www.tiktok.com/@zoe_a_) in <#c2>',
+            },
+        ]);
+    });
 });
 
 interface Setting {

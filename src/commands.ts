@@ -53,6 +53,12 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
                 return { content: `I will no longer announce @${username} here.`, allowedMentions: { parse: [] } };
             }),
         },
+        {
+            data: new SlashCommandBuilder()
+                .setName('streamers')
+                .setDescription('List the TikTok streamers announced in this server'),
+            execute: reportErrors(async () => ({})),
+        },
     ];
 }
 
