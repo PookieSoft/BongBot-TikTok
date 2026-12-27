@@ -31,6 +31,10 @@ export class StreamerStore {
         return deleted !== undefined;
     }
 
+    listUsernames(): string[] {
+        return [];
+    }
+
     listByUsername(username: string): Streamer[] {
         return this.database.prepare('SELECT * FROM registrations WHERE username = ?').all(username) as Streamer[];
     }

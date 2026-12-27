@@ -37,4 +37,11 @@ describe('StreamerStore', () => {
         expect(store.unregister('nick', 'c1')).toBe(true);
         expect(store.unregister('nick', 'c1')).toBe(false);
     });
+
+    it('lists every username once', () => {
+        store.register(NICK);
+        store.register({ ...NICK, channelId: 'c2' });
+        store.register({ ...NICK, username: 'zoe' });
+        expect(store.listUsernames()).toEqual(['nick', 'zoe']);
+    });
 });
