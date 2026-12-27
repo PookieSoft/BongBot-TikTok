@@ -12,7 +12,8 @@ export function createProfileLookup(caller: PageCaller): ProfileLookup {
         const user = json && JSON.parse(json).__DEFAULT_SCOPE__?.['webapp.user-detail']?.userInfo?.user;
         if (!user) throw new Error(`TikTok returned no profile for @${username}`);
         const { roomId, avatarLarger, avatarMedium } = user;
-        return { isLive: Boolean(roomId) && roomId !== '0', avatarUrl: avatarLarger ?? avatarMedium };
+        const isLive = Boolean(roomId) && roomId !== '0';
+        return { isLive, roomId: isLive ? roomId : undefined, avatarUrl: avatarLarger ?? avatarMedium };
     };
 }
 
@@ -20,6 +21,8 @@ export type ProfileLookup = (username: string) => Promise<TikTokProfile>;
 
 export interface TikTokProfile {
     isLive: boolean;
+    /** the stream's ID; missing while the user is offline */
+    roomId?: string;
     avatarUrl?: string;
 }
 
