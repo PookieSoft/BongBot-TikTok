@@ -10,10 +10,18 @@ export function createCommands(store: StreamerStore): LiveCommand[] {
                 .setDescription('Announce in this channel when a TikTok streamer goes live')
                 .addStringOption((option) =>
                     option.setName('username').setDescription('Their TikTok username').setRequired(true)
+                )
+                .addStringOption((option) =>
+                    option.setName('twitch').setDescription('Their Twitch username, to add a link')
+                )
+                .addStringOption((option) =>
+                    option.setName('instagram').setDescription('Their Instagram username, to add a link')
                 ),
             async execute({ options, channelId, guildId }: GuildInteraction) {
                 const username = options.getString('username', true);
-                store.register({ username, channelId, guildId, twitch: null, instagram: null });
+                const twitch = options.getString('twitch');
+                const instagram = options.getString('instagram');
+                store.register({ username, channelId, guildId, twitch, instagram });
                 return {};
             },
         },
