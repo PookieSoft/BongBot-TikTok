@@ -26,7 +26,7 @@ The rules in this file are specific to this project and take precedence over the
     - `index.ts` - Package exports for composite bots
     - `live_notifications.ts` - `startLiveNotifications`: joins the parts below, and holds the package's public types
     - `commands/` - One file per slash command
-        - `shared/permissions.ts` - What the member and the bot must be allowed to do
+        - `shared/permissions.ts` - What the member must be allowed to do
         - `shared/account_name.ts` - The username option, and reading account names
     - `services/stream_watcher.ts` - Checks every streamer every 2 minutes, and announces each new stream
     - `providers/` - Where the data comes from
