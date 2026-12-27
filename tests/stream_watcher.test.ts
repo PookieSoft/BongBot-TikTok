@@ -193,4 +193,12 @@ describe('watchStreams', () => {
             expect.objectContaining({ message: expect.stringContaining('database is not open') })
         );
     });
+
+    it('drops the checks that are still waiting when it stops', async () => {
+        store.register({ ...NICK, username: 'zoe' });
+        await runMinutes(2);
+        stop();
+        await runMinutes(2);
+        expect(findProfile.mock.calls).toEqual([['nick']]);
+    });
 });
