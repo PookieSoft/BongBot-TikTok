@@ -24,6 +24,7 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
             async execute(interaction: GuildInteraction) {
                 try {
                     checkMember(interaction);
+                    checkBot(interaction);
                     const { channelId, guildId } = interaction;
                     const username = readAccountName(interaction, 'username')!;
                     const twitch = readAccountName(interaction, 'twitch');
@@ -46,6 +47,18 @@ export function createCommands(store: StreamerStore, findProfile: ProfileLookup)
 function checkMember({ memberPermissions }: GuildInteraction) {
     if (memberPermissions.has(PermissionFlagsBits.MentionEveryone)) return;
     throw new Error('You need permission to mention @everyone in this channel.');
+}
+
+function checkBot({ appPermissions }: GuildInteraction) {
+    const missing = appPermissions.missing([
+        PermissionFlagsBits.ViewChannel,
+        PermissionFlagsBits.SendMessages,
+        PermissionFlagsBits.EmbedLinks,
+        PermissionFlagsBits.MentionEveryone,
+    ]);
+    if (!missing.length) return;
+    const names = missing.map((name) => name.replace(/\B[A-Z]/g, ' $&'));
+    throw new Error(`In this channel, I still need these permissions: ${names.join(', ')}`);
 }
 
 function readAccountName({ options }: GuildInteraction, option: string): string | null {
