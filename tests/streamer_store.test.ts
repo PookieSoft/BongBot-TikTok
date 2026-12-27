@@ -24,4 +24,11 @@ describe('StreamerStore', () => {
         store.register(linked);
         expect(store.listByUsername('nick')).toEqual([linked]);
     });
+
+    it('unregisters a streamer from one channel', () => {
+        store.register(NICK);
+        store.register({ ...NICK, channelId: 'c2' });
+        store.unregister('nick', 'c1');
+        expect(store.listByUsername('nick')).toEqual([{ ...NICK, channelId: 'c2' }]);
+    });
 });
