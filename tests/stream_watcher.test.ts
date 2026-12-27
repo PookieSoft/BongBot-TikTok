@@ -75,4 +75,10 @@ describe('watchStreams', () => {
         await runMinutes(2);
         expect(send).not.toHaveBeenCalled();
     });
+
+    it('announces a stream once, however long it lasts', async () => {
+        findProfile.mockResolvedValue(LIVE);
+        await runMinutes(48 * 60);
+        expect(send).toHaveBeenCalledOnce();
+    });
 });
