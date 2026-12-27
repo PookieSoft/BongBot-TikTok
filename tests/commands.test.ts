@@ -76,10 +76,10 @@ describe('commands', () => {
         expect(store.listUsernames()).toEqual([]);
     });
 
-    it('/register says what will happen, without mentioning anyone yet', async () => {
+    it('/register says what will happen, without mentioning anyone', async () => {
         const reply = await run('register', { username: 'nick' });
         expect(reply).toEqual({
-            content: 'When **Nick Name** goes live on TikTok, I will mention @everyone here.',
+            content: 'When **Nick Name** goes live on TikTok, I will announce it here.',
             allowedMentions: { parse: [] },
         });
     });
