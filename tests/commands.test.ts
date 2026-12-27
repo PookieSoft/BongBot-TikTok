@@ -1,6 +1,6 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { openSqliteDatabase } from '@pookiesoft/bongbot-core';
-import { InteractionContextType, PermissionFlagsBits, PermissionsBitField } from 'discord.js';
+import { InteractionContextType, MessageFlags, PermissionFlagsBits, PermissionsBitField } from 'discord.js';
 import type { APIEmbed, ChatInputCommandInteraction } from 'discord.js';
 import { createCommands } from '../src/commands.js';
 import { StreamerStore } from '../src/streamer_store.js';
@@ -206,6 +206,11 @@ describe('commands', () => {
         store.recordMissing('nick');
         await run('register', { username: 'nick' });
         expect(store.recordMissing('nick')).toBe(1);
+    });
+
+    it('/register only answers the member who used it', () => {
+        const [register] = createCommands(store, findProfile);
+        expect(register.msgFlag).toBe(MessageFlags.Ephemeral);
     });
 });
 
