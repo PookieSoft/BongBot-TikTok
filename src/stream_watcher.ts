@@ -1,6 +1,7 @@
+import { Colors, EmbedBuilder } from 'discord.js';
 import type { Client } from 'discord.js';
-import type { StreamerStore } from './streamer_store.js';
-import type { ProfileLookup } from './tiktok_profile.js';
+import type { Registration, StreamerStore } from './streamer_store.js';
+import type { ProfileLookup, TikTokProfile } from './tiktok_profile.js';
 
 const CHECK_INTERVAL_MS = 2 * 60_000;
 /** A stream that starts this soon after the last one is taken for a dropped connection. */
@@ -17,14 +18,15 @@ export function watchStreams({ client, store, findProfile }: WatcherOptions): ()
     }
 
     async function check(username: string) {
-        const { roomId } = await findProfile(username);
+        const profile = await findProfile(username);
+        const { roomId } = profile;
         if (!roomId) return;
         const registrations = store.listByUsername(username);
         const now = Date.now();
         store.recordLive(username, roomId, now);
         for (const registration of registrations) {
             if (registration.roomId === roomId || now - registration.lastLiveAt <= DROPPED_STREAM_MS) continue;
-            await notify(client, registration.channelId);
+            await notify(client, registration, profile);
         }
     }
 
@@ -32,9 +34,19 @@ export function watchStreams({ client, store, findProfile }: WatcherOptions): ()
     return () => clearInterval(timer);
 }
 
-async function notify(client: NotifierClient, channelId: string) {
+async function notify(client: NotifierClient, { username, channelId }: Registration, profile: TikTokProfile) {
     const channel = await client.channels.fetch(channelId);
-    if (channel?.isSendable()) await channel.send({ content: '@everyone', allowedMentions: { parse: ['everyone'] } });
+    if (!channel?.isSendable()) return;
+    const embed = new EmbedBuilder()
+        .setTitle('🎵 Live Notification')
+        .setColor(Colors.Purple)
+        .setThumbnail(profile.avatarUrl ?? null)
+        .addFields({
+            name: `⏱️ ${profile.displayName} is live!`,
+            value: `Watch on [TikTok](https://www.tiktok.com/@${username}/live) now!`,
+        })
+        .setTimestamp();
+    await channel.send({ content: '@everyone', embeds: [embed], allowedMentions: { parse: ['everyone'] } });
 }
 
 export interface WatcherOptions {
