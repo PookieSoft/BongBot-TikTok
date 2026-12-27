@@ -1,4 +1,4 @@
-import { Colors, EmbedBuilder } from 'discord.js';
+import { Colors, EmbedBuilder, escapeMarkdown } from 'discord.js';
 import type { NotifierClient, NotifierLogger } from './live_notifications.js';
 import type { Registration, StreamerStore } from './streamer_store.js';
 import type { ProfileLookup, TikTokProfile } from './tiktok_profile.js';
@@ -33,7 +33,7 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
             return;
         }
         if (!profile) {
-            if (store.recordMissing(username) >= MISSING_CHECKS) removeMissing(username);
+            if (store.recordMissing(username) >= MISSING_CHECKS) await removeMissing(username);
             return;
         }
         store.clearMissing(username);
@@ -54,8 +54,16 @@ export function watchStreams({ client, store, findProfile, logger }: WatcherOpti
         }
     }
 
-    function removeMissing(username: string) {
-        for (const { channelId } of store.listByUsername(username)) store.unregister(username, channelId);
+    async function removeMissing(username: string) {
+        for (const { channelId } of store.listByUsername(username)) {
+            store.unregister(username, channelId);
+            const channel = await client.channels.fetch(channelId);
+            if (!channel?.isSendable()) continue;
+            await channel.send({
+                content: `I can no longer find @${escapeMarkdown(username)} on TikTok, so I stopped checking. If they changed their name, use \`/register\` with the new one.`,
+                allowedMentions: { parse: [] },
+            });
+        }
     }
 
     const timer = setInterval(() => {
